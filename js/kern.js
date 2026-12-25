@@ -1,0 +1,160 @@
+/* Kern: Hilfen, Spielstand, Werte, Level, Ereignisse */
+const $ = (s, w = document) => w.querySelector(s);
+const klemm = (x, a, b) => Math.max(a, Math.min(b, x));
+const zufall = (a, b) => a + Math.random() * (b - a);
+const wahl = l => l[Math.floor(Math.random() * l.length)];
+const lerp = (a, b, t) => a + (b - a) * t;
+const warte = ms => new Promise(r => setTimeout(r, ms));
+const sicher = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function el(html) { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+const heute = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const tagMonat = (d = new Date()) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`;
+const istNacht = () => { const h = new Date().getHours(); return h >= 20 || h < 6; };
+const RUHIG = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const WERTE = { hunger: 'Hunger', sauber: 'Sauberkeit', energie: 'Energie', spass: 'Spaß', gesund: 'Gesundheit' };
+const essenVon = id => INHALT.essen.find(e => e.id === id);
+const medizinVon = id => INHALT.medizin.find(e => e.id === id);
+const kleidVon = id => INHALT.kleidung.find(e => e.id === id);
+const tapeteVon = id => INHALT.tapeten.find(e => e.id === id);
+
+/* ---------- Spielstand ---------- */
+const SCHLUESSEL = 'pet-fritz-1';
+function neuerStand() {
+  return {
+    v: 1, start: Date.now(), zuletzt: Date.now(), intro: false,
+    w: { hunger: 62, sauber: 70, energie: 80, spass: 60, gesund: 95 },
+    muenzen: 60, xp: 0, level: 1,
+    vorrat: { pfannkuchen: 2, muesli: 2, apfel: 1 }, medizin: { tee: 1 },
+    besitz: INHALT.kleidung.filter(k => !k.preis).map(k => k.id).concat('t-standard'),
+    outfit: { oben: 'o-hoodie-blau', unten: 'u-baggy', hut: null, brille: null },
+    tapete: {}, album: {}, zaehler: {}, rekord: {}, sterne: {},
+    tag: null, besuche: 0, nachricht: 0, kapitel: 0, kapitelBasis: {}, briefGelesen: false,
+    schlaeft: false, krank: false, beleidigt: 0, socken: 0, hund: null, funde: {}, belohnt: {}, feste: {},
+    opt: { stimme: true, ton: true, musik: true, stumm: false },
+  };
+}
+let Z = neuerStand(), speicherGeht = true;
+function mische(a, b) { // fehlende Felder aus neuen Versionen ergänzen
+  for (const k in a) if (b[k] === undefined) b[k] = a[k];
+    else if (a[k] && typeof a[k] === 'object' && !Array.isArray(a[k]) && b[k] && typeof b[k] === 'object') mische(a[k], b[k]);
+  return b;
+}
+const Speicher = {
+  laden() {
+    for (const k of [SCHLUESSEL, SCHLUESSEL + '-b']) {
+      try { const r = JSON.parse(localStorage.getItem(k)); if (r && r.v === 1 && r.w) { Z = mische(neuerStand(), r); return true; } } catch (e) { speicherGeht = speicherGeht && e instanceof SyntaxError; }
+    }
+    return false;
+  },
+  n: 0,
+  sichern() {
+    Z.zuletzt = Date.now();
+    try { const s = JSON.stringify(Z); localStorage.setItem(SCHLUESSEL, s); if (this.n++ % 20 === 0) localStorage.setItem(SCHLUESSEL + '-b', s); speicherGeht = true; } catch (e) { speicherGeht = false; }
+  },
+  bald() { clearTimeout(this.t); this.t = setTimeout(() => this.sichern(), 400); },
+  code() { return btoa(unescape(encodeURIComponent(JSON.stringify(Z)))); },
+  ausCode(c) { const r = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if (r.v !== 1 || !r.w || typeof r.level !== 'number') throw 0; Z = mische(neuerStand(), r); this.sichern(); },
+};
+
+/* ---------- Werte in Echtzeit ---------- */
+const PRO_STUNDE = { hunger: 5, sauber: 3.4, energie: 4.2, spass: 5 };
+const BODEN = 12; // tiefer fällt nie etwas
+function plus(wert, n) {
+  const unten = n < 0 ? Math.min(BODEN, Z.w[wert]) : 0;
+  Z.w[wert] = klemm(Z.w[wert] + n, unten, 100);
+}
+function zeitVergeht(sek, offline) {
+  const h = klemm(sek, 0, 86400 * 60) / 3600, tempo = offline ? .8 : 1;
+  for (const k in PRO_STUNDE) {
+    if (Z.schlaeft && k === 'energie') continue;
+    plus(k, -PRO_STUNDE[k] * h * tempo * (Z.schlaeft ? .5 : 1));
+  }
+  if (Z.schlaeft) plus('energie', offline ? sek / 60 * 1.2 : sek * .55); // offen: in rund 3 Minuten ausgeschlafen
+  const schlecht = (Z.w.hunger < 20) + (Z.w.sauber < 20);
+  plus('gesund', schlecht ? -2.2 * schlecht * h : 2 * h);
+  if (Z.w.gesund < 35) Z.krank = true;
+  if (Z.krank && Z.w.gesund >= 65) Z.krank = false;
+}
+function stimmung() {
+  if (Z.schlaeft) return 'schlaeft';
+  if (Z.krank) return 'krank';
+  if (Z.beleidigt > Date.now()) return 'beleidigt';
+  const w = Z.w, l = [['hungrig', w.hunger, 32], ['muede', w.energie, 25], ['dreckig', w.sauber, 30], ['traurig', w.spass, 26]]
+    .filter(x => x[1] < x[2]).sort((a, b) => a[1] / a[2] - b[1] / b[2]);
+  return l.length ? l[0][0] : 'gluecklich';
+}
+
+/* ---------- Münzen, Erfahrung, Ereignisse ---------- */
+const xpFuer = l => 60 + 30 * (l - 1), MAX_LEVEL = 50;
+function muenzen(n) { Z.muenzen = Math.max(0, Z.muenzen + Math.round(n)); Speicher.bald(); HUD.neu(); if (n > 0) HUD.huepf('#muenzen'); }
+function xp(n) {
+  if (Z.level >= MAX_LEVEL) return;
+  Z.xp += Math.round(n);
+  while (Z.level < MAX_LEVEL && Z.xp >= xpFuer(Z.level)) { Z.xp -= xpFuer(Z.level); Z.level++; levelAuf.push(Z.level); }
+  if (Z.level >= MAX_LEVEL) Z.xp = 0;
+  HUD.neu(); Speicher.bald();
+}
+const levelAuf = [];
+function freiAb(l) {
+  const r = [];
+  INHALT.essen.forEach(x => x.ab === l && r.push(['essen', x]));
+  INHALT.medizin.forEach(x => x.ab === l && r.push(['medizin', x]));
+  INHALT.kleidung.forEach(x => x.ab === l && r.push(['kleid', x]));
+  INHALT.tapeten.forEach(x => x.ab === l && r.push(['tapete', x]));
+  Object.entries(INHALT.spiele).forEach(([id, x]) => x.ab === l && r.push(['spiel', { ...x, id }]));
+  return r;
+}
+function ereignis(name, n = 1) {
+  Z.zaehler[name] = (Z.zaehler[name] || 0) + n;
+  if (Z.tag) for (const a of Z.tag.aufgaben) if (a.e === name && a.stand < a.n) {
+    a.stand = Math.min(a.n, a.stand + n);
+    if (a.stand >= a.n) { HUD.toast('Aufgabe geschafft: ' + a.text, 'haken'); }
+  }
+  momentePruefen(); HUD.punkte(); Speicher.bald();
+}
+const zahl = n => Z.zaehler[n] || 0;
+
+/* ---------- Tagesaufgaben ---------- */
+const AUFGABEN = [
+  ['fuettern', 3, 'Füttere Fritz 3x', 20], ['liebling', 2, 'Gib ihm 2x Lieblingsessen', 25], ['waschen', 1, 'Wasch Fritz blitzsauber', 20],
+  ['kraulen', 5, 'Kraul Fritz 5x', 15], ['schlafen', 1, 'Leg Fritz schlafen', 20], ['spiel', 3, 'Spiel 3 Minispiele', 30],
+  ['fangen', 1, 'Spiel Essen fangen', 20], ['springen', 1, 'Spiel Höher springen', 20], ['traktor', 1, 'Fahr aufs Baumwollfeld', 20],
+  ['memory', 1, 'Gewinne ein Memory', 25], ['kochen', 2, 'Koch 2x mit Fritz', 25], ['wuff', 5, 'Entlock ihm 5x Wuff', 10],
+  ['umziehen', 1, 'Zieh Fritz etwas anderes an', 15], ['socke', 2, 'Räum 2 Socken weg', 15], ['ball', 8, 'Spiel 8x den Ball', 15],
+  ['klavier', 1, 'Spiel ein Lied am Klavier', 25, 4], ['elfmeter', 1, 'Schieß Elfmeter', 20, 6], ['rad', 1, 'Mach eine Radtour', 20, 9], ['gym', 1, 'Schick Fritz ins Gym', 20, 12],
+  ['fund', 1, 'Finde etwas an einem Ort', 25, 3, () => Z.kapitel > 0],
+];
+function neuerTag() {
+  if (Z.tag && Z.tag.datum === heute()) return false;
+  const pool = AUFGABEN.filter(a => (a[4] || 1) <= Z.level && (!a[5] || a[5]())), l = [];
+  while (l.length < 3) { const a = wahl(pool); if (!l.includes(a)) l.push(a); }
+  Z.tag = { datum: heute(), geschenk: false, bonus: false, orte: {}, aufgaben: l.map(a => ({ e: a[0], n: a[1], text: a[2], lohn: a[3], stand: 0, geholt: false })) };
+  Z.besuche++; Z.socken = klemm(Z.socken + 1 + Math.floor(Math.random() * 2), 0, 3);
+  Speicher.sichern(); return true;
+}
+
+/* ---------- Momente (Erfolge im Album) ---------- */
+const MOMENTE = [
+  ['m-wuff', 'Erstes Wuff', 'Fritz angetippt', () => zahl('wuff') >= 1],
+  ['m-recht', 'Immer recht', 'Einen Rage-Bait gewonnen', () => zahl('ragebait') >= 1],
+  ['m-recht2', 'Unantastbar', '25 Rage-Baits gewonnen', () => zahl('ragebait') >= 25],
+  ['m-kraul', 'Kraulprofi', '100x gekrault', () => zahl('kraulen') >= 100],
+  ['m-koch', 'Er hat geholfen', '10x gekocht', () => zahl('kochen') >= 10],
+  ['m-brand', 'Rauchmelder', 'Etwas anbrennen lassen', () => zahl('angebrannt') >= 1],
+  ['m-sauber', 'Frisch wie nie', '20x gewaschen', () => zahl('waschen') >= 20],
+  ['m-socke', 'Sockenjägerin', '30 Socken gefunden', () => zahl('socke') >= 30],
+  ['m-spiel', 'Spielkind', '50 Minispiele gespielt', () => zahl('spiel') >= 50],
+  ['m-spiel2', 'Legende', '250 Minispiele gespielt', () => zahl('spiel') >= 250],
+  ['m-ballen', 'Ballenkönigin', '30 Baumwollballen gepresst', () => zahl('ballen') >= 30],
+  ['m-tag7', 'Eine Woche wir', 'An 7 Tagen da gewesen', () => Z.besuche >= 7],
+  ['m-tag30', 'Ein Monat wir', 'An 30 Tagen da gewesen', () => Z.besuche >= 30],
+  ['m-hund', 'Familienzuwachs', 'Der Hund ist eingezogen', () => !!Z.hund],
+  ['m-gold', 'Goldrausch', '5 goldene Pfannkuchen erwischt', () => zahl('goldfang') >= 5],
+  ['m-brief', 'Post von Fritz', 'Den Brief gelesen', () => Z.briefGelesen],
+];
+function insAlbum(id, name) {
+  if (Z.album[id]) return false;
+  Z.album[id] = Date.now(); HUD.toast('Neu im Album: ' + name, 'album'); HUD.punkte(); Speicher.bald(); return true;
+}
+function momentePruefen() { for (const m of MOMENTE) if (!Z.album[m[0]] && m[3]()) { insAlbum(m[0], m[1]); Z.muenzen += 40; xp(15); } }

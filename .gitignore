@@ -1,0 +1,4 @@
+# Rohaufnahmen bleiben im Drive, ins Spiel kommen nur die geschnittenen MP3
+quellen/stimme/
+.env*
+node_modules/
