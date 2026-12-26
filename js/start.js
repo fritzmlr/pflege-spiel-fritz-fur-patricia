@@ -22,9 +22,15 @@ const Start = {
   rahmen: (() => { try { return window.top !== window; } catch (e) { return true; } })(),
   app: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
   titel(war) {
-    const t = $('#titel'), ios = /iPhone|iPad|iPod/.test(navigator.userAgent), hinweis = ios && !this.app && !this.rahmen;
+    const t = $('#titel'), ios = /iPhone|iPad|iPod/.test(navigator.userAgent), hinweis = ios && !this.app && !this.rahmen, inApp = /Instagram|FBAN|FBAV|Snapchat|TikTok|musical_ly|BytedanceWebview/i.test(navigator.userAgent);
     t.innerHTML = `<div class="tb">${szeneBild('see')}</div><h1><span>Pet</span>Fritz</h1><div class="tf">${fritzSVG({ mimik: 'gluecklich', arme: [16, -150] })}</div><div class="los"><button class="knopf gelb">${war && Z.intro ? 'Weiter spielen' : 'Los geht’s'}</button></div>`;
-    t.onclick = async e => { if (t.classList.contains('weg')) return; Ton.start(); Ton.fx.gut(); if (hinweis && !this.gezeigt) { this.gezeigt = true; const w = await Meldung.zeig({ bild: `<svg viewBox="0 0 64 64" width="76" fill="none" stroke="#2b5fd9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 26H12V58H52V26H44M32 42V6M20 17L32 6L44 17"/></svg>`, titel: 'Erst auf den Home-Bildschirm', text: 'Tipp in Safari auf Teilen, dann auf „Zum Home-Bildschirm“. Öffne Fritz danach von dort, sonst fängst du später noch mal von vorne an.', knoepfe: [['ok', 'Mach ich'], ['hier', 'Trotzdem hier spielen', 'hell']] }); if (w === 'ok') { this.gezeigt = false; return; } } t.classList.add('weg'); setTimeout(() => t.remove(), 400); await warte(350); this.begruessen(); };
+    t.onclick = async e => { if (t.classList.contains('weg')) return; Ton.start(); Ton.fx.gut(); if (hinweis && !this.gezeigt) { this.gezeigt = true; const m = $('#meldung'); m.style.zIndex = 60; /* über dem Titelbild */ const w = await Meldung.zeig({ bild: `<svg viewBox="0 0 64 64" width="76" fill="none" stroke="#2b5fd9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 26H12V58H52V26H44M32 42V6M20 17L32 6L44 17"/></svg>`, titel: inApp ? 'Erst in Safari öffnen' : 'Hol Fritz auf dein Handy', html: this.schritte(inApp), knoepfe: [['ok', 'Mach ich'], ['hier', 'Trotzdem hier spielen', 'hell']] }); m.style.zIndex = ''; if (w === 'ok') { this.gezeigt = false; return; } } t.classList.add('weg'); setTimeout(() => t.remove(), 400); await warte(350); this.begruessen(); };
+  },
+  // Safari und die installierte App haben getrennte Spielstände, deshalb erst installieren, dann spielen
+  schritte(inApp) {
+    const l = inApp ? ['Tipp auf die drei Punkte oder auf Teilen.', 'Wähl „In Safari öffnen“ oder „Im Browser öffnen“.', 'Dort geht es weiter.']
+      : ['Tipp auf <b>Teilen</b>. Nicht zu sehen? Dann zuerst auf die <b>drei Punkte</b>.', 'Wähl <b>„Zum Home-Bildschirm“</b>. Vielleicht musst du etwas runterscrollen.', 'Tipp auf <b>Hinzufügen</b> und öffne Fritz ab jetzt immer dort.'];
+    return `<ol class="schritte">${l.map(x => `<li><span>${x}</span></li>`).join('')}</ol>${inApp ? '' : '<p>Im Browser wäre dein Spielstand später weg.</p>'}`;
   },
   async begruessen() {
     this.drin = true; for (const n of ['hallo', 'vermisst', 'guten-morgen']) Ton.laden(n);
@@ -35,7 +41,7 @@ const Start = {
   },
   async fest(f, fk) { Z.feste[fk] = 1; let ess = ''; if (f.essen) { Z.vorrat[f.essen] = (Z.vorrat[f.essen] || 0) + 1; ess = ` und ${essenVon(f.essen).name}`; } muenzen(f.muenzen); Speicher.sichern(); Ton.fx.level(); FX.konfetti(70); Raum.schale(); await Meldung.zeig({ bild: ding(f.essen || 'geschenk', 100), titel: sicher(f.titel), text: `${sicher(f.text)}<br>Plus ${f.muenzen} Münzen${ess}.`, knoepfe: [['ok', 'Danke, Maus']] }); sprich('froh', { vorrang: true }); },
   async intro() {
-    const warteTipp = (t, sel, ms = 9000) => new Promise(ok => { Blase.sag(t, 60000); const z = zahl(sel), i = setInterval(() => { if (zahl(sel) > z || (ms -= 200) < 0) { clearInterval(i); ok(); } }, 200); });
+    const warteTipp = (t, sel, ms = 9000) => new Promise(ok => { Blase.sag(t, 60000); const z = zahl(sel), i = setInterval(() => { if (zahl(sel) > z || (ms -= 200) < 0) { clearInterval(i); ok(); } else if ($('#blase').hidden) Blase.sag(t, 60000); /* hat er dazwischengeredet, kommt der Hinweis wieder */ }, 200); });
     Leben.naechst = 90; Fritz.jubel(1400); sprich('hallo', { text: false, vorrang: true }); Blase.sag(sicher(INHALT.begruessung), 5200); FX.herzen(6); await warte(5200);
     await warteTipp('Tipp mich mal an.', 'wuff'); await warte(1300); await warteTipp('Und jetzt kraulen: Finger auf mir hin und her.', 'kraulen', 14000); await warte(1000);
     if (Raum.id !== 'kueche') Raum.geh('kueche'); await warteTipp('Ich hab Hunger. Zieh den Pfannkuchen in meinen Mund.', 'fuettern', 20000); await warte(1800);

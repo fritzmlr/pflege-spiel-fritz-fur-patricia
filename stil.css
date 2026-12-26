@@ -206,3 +206,7 @@ textarea,input[type=text]{width:100%;font:600 16px/1.3 Grandstander,sans-serif;b
 .mneu{display:flex;align-items:center;gap:12px;background:var(--butter);border-radius:20px;padding:8px 20px 8px 12px;text-align:left;font-size:20px;line-height:1.15;animation:auf .4s cubic-bezier(.3,1.5,.6,1)}
 .mneu.duell{padding:12px 22px 8px;text-align:center}.mneu small{font-weight:700;font-size:15px}
 .mziel{width:100%;display:grid;gap:5px;font-weight:700}.mziel .balken{width:100%}
+
+.schritte{list-style:none;counter-reset:s;margin:0 0 12px;padding:0;text-align:left;display:grid;gap:12px}
+.schritte li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;column-gap:12px;align-items:start}
+.schritte li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:#2b5fd9;color:#fff;font-weight:800;display:grid;place-items:center;grid-row:1/9}
