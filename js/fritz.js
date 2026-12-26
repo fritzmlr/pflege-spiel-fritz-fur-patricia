@@ -10,38 +10,57 @@ const HERZWORT = (x, y, f) => `<g font-family="Grandstander,sans-serif" font-wei
 const RUMPF = 'M108 222C124 214 176 214 192 222C200 252 199 284 196 312C180 320 120 320 104 312C101 284 100 252 108 222Z';
 
 const Kleid = {
-  beine(k) {
+  /* Schuhe: sneaker, lauf, stiefel, birke, latsche, barfuss */
+  schuh(k) {
+    const H = INHALT.aussehen.haut, HS = INHALT.aussehen.hautSchatten, art = k ? k.art : 'sneaker', c = k && k.farbe || '#f4f5f7', f2 = k && k.farbe2 || '#fff';
+    const form = 'M100 377Q100 364 116 364H136Q141 364 141 372V380Q141 385 135 385H106Q100 385 100 377ZM200 377Q200 364 184 364H164Q159 364 159 372V380Q159 385 165 385H194Q200 385 200 377Z', sohle = f => `<path d="M99 379H141V383Q141 387 136 387H104Q99 387 99 382ZM159 379H201V382Q201 387 196 387H164Q159 387 159 383Z" fill="${f}"/>`, zehen = `<path d="${form}" fill="${H}"/><path d="M104 371V376M109 368V374M196 371V376M191 368V374" stroke="${HS}" stroke-width="2.200" stroke-linecap="round"/>`;
+    return {
+      sneaker: () => `<path d="${form}" fill="${c}"/>${sohle('#fff')}<path d="M100 379H141M159 379H200" stroke="#c4ccdb" stroke-width="1.500"/>${k && k.farbe2 ? `<path d="M116 378L124 366M123 378L131 366M114 370L132 376M184 378L176 366M177 378L169 366M186 370L168 376" stroke="${f2}" stroke-width="2.400" stroke-linecap="round"/>` : ''}`,
+      lauf: () => `<path d="${form}" fill="${c}"/><path d="M100 375Q112 366 124 377H141V381H100ZM200 375Q188 366 176 377H159V381H200Z" fill="${dunkel(c)}"/>${sohle('#fff')}<path d="M101 385H139M161 385H199" stroke="${f2}" stroke-width="3" stroke-linecap="round"/><path d="M118 367L126 371M174 371L182 367" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>`,
+      stiefel: () => `<path d="M111 344H142V372H111ZM158 344H189V372H158Z" fill="${c}"/><path d="M109 341H144V351H109ZM156 341H191V351H156Z" fill="${dunkel(c, .6)}"/><path d="${form}" fill="${c}"/><path d="M115 356L133 359M115 363L133 366M185 356L167 359M185 363L167 366" stroke="#f3dfb0" stroke-width="2.600" stroke-linecap="round"/>${sohle('#6b4323')}`,
+      birke: () => `${zehen}<path d="M106 372Q118 362 138 365V371Q120 368 107 379ZM194 372Q182 362 162 365V371Q180 368 193 379ZM117 380Q124 370 139 372V379ZM183 380Q176 370 161 372V379Z" fill="${c}"/><circle cx="122" cy="369" r="1.800" fill="#e9d08a"/><circle cx="178" cy="369" r="1.800" fill="#e9d08a"/>${sohle('#c9a06a')}<path d="M100 386H140M160 386H200" stroke="#5a3a22" stroke-width="2.500"/>`,
+      latsche: () => `${zehen}<path d="M108 380Q110 363 128 362H141V380ZM192 380Q190 363 172 362H159V380Z" fill="${c}"/><path d="M117 379L122 364M124 379L129 363M131 379L136 363M183 379L178 364M176 379L171 363M169 379L164 363" stroke="#fff" stroke-width="2.800"/>${sohle(c)}`,
+      barfuss: () => zehen,
+    }[art]();
+  },
+  guertel: k => `<path d="M103 303Q150 318 197 303L196 315Q150 330 104 315Z" fill="${k.farbe}"/><path d="M103 303Q150 318 197 303" stroke="${dunkel(k.farbe, .7)}" stroke-width="1.500" fill="none"/><rect x="138" y="308" width="24" height="17" rx="4" fill="none" stroke="#c9d1de" stroke-width="4"/><path d="M150 316H160" stroke="#c9d1de" stroke-width="3" stroke-linecap="round"/>`,
+  uhr: k => `<path d="M0 50V60" stroke="${k.farbe}" stroke-width="22"/><path d="M-11 53H11M-11 57H11" stroke="${dunkel(k.farbe)}" stroke-width="1"/><rect x="-9" y="45" width="18" height="20" rx="6" fill="${hell(k.farbe, .4)}"/><rect x="-6.500" y="47.500" width="13" height="15" rx="4" fill="#15161c"/><path d="M0 51V55L3 57" stroke="#7ed39a" stroke-width="1.800" fill="none" stroke-linecap="round"/><rect x="9" y="52" width="2.500" height="5" rx="1" fill="${dunkel(k.farbe)}"/>`,
+  beine(k, sch) {
     const f = k ? k.farbe : '#5577a8', d = dunkel(f), art = k ? k.art : 'baggy', H = INHALT.aussehen.haut;
-    const schuhe = c => `<path d="M100 377Q100 364 116 364H136Q141 364 141 372V380Q141 385 135 385H106Q100 385 100 377ZM200 377Q200 364 184 364H164Q159 364 159 372V380Q159 385 165 385H194Q200 385 200 377Z" fill="${c}"/><path d="M100 379H141V382Q141 386 136 386H105Q100 386 100 381ZM159 379H200V381Q200 386 195 386H164Q159 386 159 382Z" fill="#fff"/>`;
-    if (art === 'shorts') return `<path d="M112 325H140V370H114ZM160 325H188L186 370H160Z" fill="${H}"/><path d="M113 352H140V368H114ZM160 352H187V368H160Z" fill="#fff"/>${schuhe('#2f7df0')}<path d="M104 300H196L200 342Q176 348 156 342L150 322L144 342Q124 348 100 342Z" fill="${f}"/><path d="M150 322L144 342Q124 348 100 342L101 334Q124 340 143 333Z" fill="${d}"/>`;
-    if (art === 'jorts') return `<path d="M112 325H140V370H114ZM160 325H188L186 370H160Z" fill="${H}"/><path d="M113 354H140V368H114ZM160 354H187V368H160Z" fill="#fff"/>${schuhe('#8b909a')}<path d="M104 300H196L207 350Q180 358 157 352L150 326L143 352Q120 358 93 350Z" fill="${f}"/><path d="M150 326L143 352Q120 358 93 350L95 341Q122 348 142 341ZM157 352Q180 358 207 350L205 341Q180 348 158 341Z" fill="${d}" opacity=".7"/><path d="M112 318Q122 326 128 312M188 318Q178 326 172 312M150 304V326" stroke="${d}" stroke-width="3" fill="none"/>`;
+    const schuhe = () => this.schuh(sch), nackt = sch && ['birke', 'latsche', 'barfuss'].includes(sch.art), socken = y => nackt ? '' : `<path d="M113 ${y}H140V368H114ZM160 ${y}H187V368H160Z" fill="#fff"/>`;
+    if (art === 'shorts') return `<path d="M112 325H140V370H114ZM160 325H188L186 370H160Z" fill="${H}"/>${socken(352)}${schuhe()}<path d="M104 300H196L200 342Q176 348 156 342L150 322L144 342Q124 348 100 342Z" fill="${f}"/><path d="M150 322L144 342Q124 348 100 342L101 334Q124 340 143 333Z" fill="${d}"/>`;
+    if (art === 'jorts') return `<path d="M112 325H140V370H114ZM160 325H188L186 370H160Z" fill="${H}"/>${socken(354)}${schuhe()}<path d="M104 300H196L207 350Q180 358 157 352L150 326L143 352Q120 358 93 350Z" fill="${f}"/><path d="M150 326L143 352Q120 358 93 350L95 341Q122 348 142 341ZM157 352Q180 358 207 350L205 341Q180 348 158 341Z" fill="${d}" opacity=".7"/><path d="M112 318Q122 326 128 312M188 318Q178 326 172 312M150 304V326" stroke="${d}" stroke-width="3" fill="none"/>`;
+    if (art === 'bade') return `<path d="M112 325H140V370H114ZM160 325H188L186 370H160Z" fill="${H}"/>${schuhe()}<path d="M104 300H196L199 336Q176 343 156 337L150 322L144 337Q124 343 101 336Z" fill="${f}"/><path d="M150 322L144 337Q124 343 101 336L102 329Q124 335 143 328Z" fill="${d}"/><path d="M104 306Q150 320 196 306" stroke="#fff" stroke-width="4" fill="none"/><path d="M146 312Q142 322 145 328M154 312Q158 322 154 328" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round"/><circle cx="118" cy="323" r="3" fill="#fff" opacity=".8"/><circle cx="181" cy="326" r="3" fill="#fff" opacity=".8"/><circle cx="168" cy="331" r="2.500" fill="#fff" opacity=".8"/>`;
     const w = art === 'baggy' ? 9 : art === 'leinen' ? 3 : 0;
     const bein = `M104 300H196Q${200 + w} 340 ${197 + w} 372Q178 379 ${157 - w / 3} 372L150 330L${143 + w / 3} 372Q122 379 ${103 - w} 372Q${100 - w} 340 104 300Z`;
-    return `${schuhe(art === 'leinen' ? '#8a5a3a' : '#f2f2f2')}<path d="${bein}" fill="${f}"/><path d="M150 330L${143 + w / 3} 372Q122 379 ${103 - w} 372L${102 - w} 362Q124 370 140 362L146 318Z" fill="${d}" opacity=".55"/>` +
+    return `${schuhe()}<path d="${bein}" fill="${f}"/><path d="M150 330L${143 + w / 3} 372Q122 379 ${103 - w} 372L${102 - w} 362Q124 370 140 362L146 318Z" fill="${d}" opacity=".55"/>` +
       (art === 'jogger' ? `<path d="M101 366Q122 374 144 366V375Q122 381 101 374ZM156 366Q178 374 199 366V374Q178 381 156 375Z" fill="${d}"/><path d="M145 304Q143 316 146 322M155 304Q157 316 154 320" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>` : '') +
       (art === 'baggy' ? `<path d="M112 318Q122 326 128 312M188 318Q178 326 172 312" stroke="${d}" stroke-width="3" fill="none"/><path d="M150 304V326" stroke="${d}" stroke-width="3"/>` : '');
   },
-  arm(k, seite) { // um die Schulter gezeichnet, wird gedreht
-    const art = k ? k.art : 'hoodie', f = art === 'weste' ? '#fbfaf5' : k ? k.farbe : '#3768d8', H = INHALT.aussehen.haut, lang = !['shirt', 'trikot', 'tank'].includes(art);
+  arm(k, seite, uhr) { // um die Schulter gezeichnet, wird gedreht
+    const art = k ? k.art : 'hoodie', f = art === 'weste' ? '#fbfaf5' : k ? k.farbe : '#3768d8', H = INHALT.aussehen.haut, lang = !['shirt', 'trikot', 'tank', 'nackt'].includes(art);
     const akz = art === 'trikot' && k.farbe2 ? `<path d="M0 26V31" stroke="${k.farbe2}" stroke-width="26"/>` : '';
     return `<path d="M0 6V62" stroke="${H}" stroke-width="19" stroke-linecap="round"/><circle cx="0" cy="68" r="12.5" fill="${H}"/><path d="M${seite * 7} 60Q${seite * 13} 64 ${seite * 9} 71" stroke="${INHALT.aussehen.hautSchatten}" stroke-width="3" fill="none" stroke-linecap="round"/>` +
-      (art === 'tank' ? '' : `<path d="M0 6V${lang ? 50 : 22}" stroke="${f}" stroke-width="25" stroke-linecap="${lang ? 'round' : 'butt'}"/><circle cy="6" r="12.5" fill="${f}"/>`) + akz +
+      (art === 'tank' || art === 'nackt' ? '' : `<path d="M0 6V${lang ? 50 : 22}" stroke="${f}" stroke-width="25" stroke-linecap="${lang ? 'round' : 'butt'}"/><circle cy="6" r="12.5" fill="${f}"/>`) + akz +
       (lang ? `<path d="M0 50V57" stroke="${art === 'anzug' ? '#fff' : dunkel(f)}" stroke-width="24"/>` : '') +
-      (art === 'pulli' && k.farbe2 !== f ? `<path d="M0 18V26M0 36V44" stroke="${k.farbe2}" stroke-width="25"/>` : '');
+      (art === 'pulli' && k.farbe2 !== f ? `<path d="M0 18V26M0 36V44" stroke="${k.farbe2}" stroke-width="25"/>` : '') + (uhr ? this.uhr(uhr) : '');
   },
   rumpf(k, id) {
     const f = k ? k.farbe : '#3768d8', d = dunkel(f), art = k ? k.art : 'hoodie', H = INHALT.aussehen.haut, f2 = k && k.farbe2;
     let s = `<clipPath id="r${id}"><path d="${RUMPF}"/></clipPath>`;
     if (art === 'tank') s += `<path d="${RUMPF}" fill="${H}"/><path d="M118 212L122 236Q108 244 103 262V318H197V262Q192 244 178 236L182 212H170Q150 240 130 212Z" fill="${f}" clip-path="url(#r${id})"/>`;
+    else if (art === 'nackt') { const S = INHALT.aussehen.hautSchatten; return s + `<path d="${RUMPF}" fill="${H}"/><g clip-path="url(#r${id})"><path d="M95 212H124Q108 262 114 325H95Z" fill="${S}" opacity=".35"/></g><path d="M126 230Q138 236 146 232M174 230Q162 236 154 232M124 262Q136 270 147 263M176 262Q164 270 153 263" stroke="${S}" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="150" cy="292" rx="2.500" ry="3.500" fill="${S}"/>`; }
     else s += `<path d="${RUMPF}" fill="${f}"/>`;
     s += `<g clip-path="url(#r${id})">`;
     if (art === 'pulli' && f2 !== f) for (const y of [238, 262, 286]) s += `<path d="M95 ${y}Q150 ${y + 8} 205 ${y}V${y + 11}Q150 ${y + 19} 95 ${y + 11}Z" fill="${f2}"/>`;
-    if (art === 'trikot') s += `<path d="M95 268Q150 280 205 268V282Q150 294 95 282Z" fill="${f2}"/>` + (k.nummer ? `<text x="150" y="266" text-anchor="middle" font-family="Grandstander,sans-serif" font-weight="800" font-size="32" fill="${f2}">${k.nummer}</text>` : `<path d="M150 214V268" stroke="${f2}" stroke-width="3"/>`);
+    if (k && k.muster === 'karo') { for (let y = 0; y < 8; y++) for (let x = 0; x < 7; x++) if ((x + y) % 2) s += `<rect x="${94 + x * 16}" y="${206 + y * 16}" width="16" height="16" fill="${f2}"/>`; }
+    else if (k && k.muster === 'verlauf') s += `<linearGradient id="v${id}" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="${f}"/><stop offset="1" stop-color="${f2}"/></linearGradient><rect x="95" y="205" width="110" height="120" fill="url(#v${id})"/>` + [232, 250, 268, 286].map((y, i) => `<path d="M95 ${y}L124 ${y + 12}L150 ${y}L176 ${y + 12}L205 ${y}" stroke="${i % 2 ? f2 : '#fff'}" stroke-width="4" fill="none" opacity=".28"/>`).join('');
+    else if (art === 'trikot') s += `<path d="M95 268Q150 280 205 268V282Q150 294 95 282Z" fill="${f2}"/>` + (k.nummer ? `<text x="150" y="266" text-anchor="middle" font-family="Grandstander,sans-serif" font-weight="800" font-size="32" fill="${f2}">${k.nummer}</text>` : `<path d="M150 214V268" stroke="${f2}" stroke-width="3"/>`);
     if (art === 'hemd') s += `<path d="M150 224V320" stroke="${d}" stroke-width="2.5"/>${[244, 264, 284, 303].map(y => `<circle cx="155" cy="${y}" r="2.6" fill="${dunkel(f, .65)}"/>`).join('')}<path d="M118 262H136V280Q127 286 118 280Z" fill="none" stroke="${d}" stroke-width="2.5"/>`;
     if (art === 'anzug') s += `<path d="M128 212L150 268L172 212Z" fill="#fff"/><path d="M145 232H155L158 262L150 272L142 262Z" fill="#c8302f"/><path d="M122 212L150 272V320H146L112 240ZM178 212L150 272L188 240Z" fill="${dunkel(f, .8)}"/><path d="M168 256H184L180 264L176 258L172 264Z" fill="#fff"/>`;
     if (art === 'weste') s += `<path d="M122 208L150 272L178 208Z" fill="#fbfaf5"/><path d="M150 232V270" stroke="#d5d3cb" stroke-width="2.5"/><path d="M150 272V320" stroke="${d}" stroke-width="3"/>${[282, 299].map(y => `<circle cx="144" cy="${y}" r="3.2" fill="${dunkel(f, .5)}"/>`).join('')}<path d="M163 276H184" stroke="#fff" stroke-width="4"/>`;
     s += `<path d="M95 296Q150 312 205 296V325H95Z" fill="${dunkel(art === 'tank' ? f : f, .86)}" opacity=".6"/><path d="M95 212H128Q108 262 116 325H95Z" fill="${d}" opacity=".45"/></g>`;
-    if (art === 'hoodie') s += `<path d="M116 312L122 280H178L184 312Q150 320 116 312Z" fill="${d}" opacity=".75"/><path d="M108 226Q150 254 192 226Q190 212 172 210H128Q110 212 108 226Z" fill="${dunkel(f, .9)}"/><path d="M138 238V262M162 238V258" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`;
+    if (art === 'hoodie') s += `<path d="M116 312L122 280H178L184 312Q150 320 116 312Z" fill="${d}" opacity=".75"/><path d="M108 226Q150 254 192 226Q190 212 172 210H128Q110 212 108 226Z" fill="${dunkel(f, .9)}"/><path d="M138 238V262M162 238V258" stroke="${parseInt(f.substr(1, 2), 16) > 225 && parseInt(f.substr(5, 2), 16) > 200 ? '#8b95ab' : '#fff'}" stroke-width="3.5" stroke-linecap="round"/>`;
     if (art === 'weste') s += `<path d="M122 212L138 240L150 226L162 240L178 212Q150 222 122 212Z" fill="#fff" stroke="#d5d3cb" stroke-width="2"/>`;
     if (art === 'hemd') s += `<path d="M124 214L140 238L150 224L160 238L176 214Q150 222 124 214Z" fill="${hell(f, .5)}" stroke="${d}" stroke-width="2"/>`;
     if (art === 'shirt' || art === 'pulli' || art === 'trikot') s += `<path d="M126 215Q150 236 174 215" fill="none" stroke="${art === 'trikot' ? f2 : d}" stroke-width="5"/>`;
@@ -90,7 +109,8 @@ function haareVorn(hut, fr) {
   return `<path d="M50 136C34 70 78 18 128 22C136 8 162 8 168 20C222 18 266 74 250 136C246 116 238 104 226 96C206 104 190 96 180 80C166 100 136 106 110 90C98 104 78 106 70 104C60 112 54 122 50 136Z" fill="${f}"/><path d="M50 136C34 70 78 18 128 22C92 40 72 70 70 104C60 112 54 122 50 136Z" fill="${dunkel(f, .85)}"/><path d="M116 44Q136 32 162 36M178 44Q206 54 218 76" stroke="${h}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
 }
 /* Bart: Kinn dicht, Wangen als Stoppeln, schmaler Schnurrbart */
-const bartBild = (a, id) => !a.bart ? '' : `<g clip-path="url(#k${id})" fill="${a.haare}"><path d="M54 126H67Q68 164 92 186Q110 202 124 209Q136 213 150 212Q164 213 176 209Q190 202 208 186Q232 164 233 126H246V240H54Z" opacity="${.17 * a.bart}"/><path d="M78 190Q100 212 122 214Q136 216 150 215.5Q164 216 178 214Q200 212 222 190L226 240H74Z" opacity="${.38 * a.bart}"/><path d="M106 217Q128 221 150 219Q172 221 194 217Q180 244 150 244Q120 244 106 217Z" opacity="${.62 * a.bart}"/></g><path d="M121 177.5Q135 168.5 150 171.5Q165 168.5 179 177.5Q165 174 150 175.5Q135 174 121 177.5Z" fill="${a.haare}" stroke="${a.haare}" stroke-width="1.6" stroke-linejoin="round" opacity="${.5 * a.bart}"/>`;
+const ziegenbart = (a, id) => `<g clip-path="url(#k${id})"><path d="M54 126H67Q68 164 92 186Q110 202 124 209Q136 213 150 212Q164 213 176 209Q190 202 208 186Q232 164 233 126H246V240H54Z" fill="${a.haare}" opacity=".07"/></g><g fill="${a.haare}"><path d="M125 207Q137 214 150 213Q163 214 175 207Q180 220 169 232Q160 240 150 241Q140 240 131 232Q120 220 125 207Z" opacity=".92"/><path d="M121 178Q135 168 150 171Q165 168 179 178Q165 174.500 150 176Q135 174.500 121 178Z" stroke="${a.haare}" stroke-width="2.600" stroke-linejoin="round" opacity=".8"/></g><path d="M121 179Q115 194 127 211M179 179Q185 194 173 211" stroke="${a.haare}" stroke-width="6" fill="none" stroke-linecap="round" opacity=".78"/><path d="M137 220Q139 229 143 234M150 220V236M163 220Q161 229 157 234" stroke="${a.haareLicht}" stroke-width="2.400" fill="none" stroke-linecap="round" opacity=".7"/>`;
+const bartBild = (a, id, art) => art === 'ziege' ? ziegenbart(a, id) : !a.bart ? '' : `<g clip-path="url(#k${id})" fill="${a.haare}"><path d="M54 126H67Q68 164 92 186Q110 202 124 209Q136 213 150 212Q164 213 176 209Q190 202 208 186Q232 164 233 126H246V240H54Z" opacity="${.17 * a.bart}"/><path d="M78 190Q100 212 122 214Q136 216 150 215.5Q164 216 178 214Q200 212 222 190L226 240H74Z" opacity="${.38 * a.bart}"/><path d="M106 217Q128 221 150 219Q172 221 194 217Q180 244 150 244Q120 244 106 217Z" opacity="${.62 * a.bart}"/></g><path d="M121 177.5Q135 168.5 150 171.5Q165 168.5 179 177.5Q165 174 150 175.5Q135 174 121 177.5Z" fill="${a.haare}" stroke="${a.haare}" stroke-width="1.6" stroke-linejoin="round" opacity="${.5 * a.bart}"/>`;
 /* Mund: Formen und Sprechbewegung */
 function mundBild(art, offen = 0, id = 0) {
   const L = '#7c2f2c', M = '#8f2a34', st = `fill="none" stroke="${L}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"`;
@@ -131,15 +151,15 @@ function brauenBild(m) { const [y, r] = m[3], f = dunkel(INHALT.aussehen.haare, 
 
 /* Komplette Figur als SVG-Text. o: outfit, mimik, offen, arme:[l,r], dreck 0..1, krank, nurKopf */
 function fritzSVG(o = {}) {
-  const id = ++svgNr, a = INHALT.aussehen, of = o.outfit || Z.outfit, k = t => of[t] && kleidVon(of[t]), hut = k('hut'), fr = k('haare') || { art: a.frisur }, br = k('brille'), m = MIMIK[o.mimik || 'gluecklich'], [al, ar] = o.arme || [16, -16];
+  const id = ++svgNr, a = INHALT.aussehen, of = o.outfit || Z.outfit, k = t => of[t] && (typeof of[t] === 'object' ? of[t] : kleidVon(of[t])), hut = k('hut'), fr = k('haare') || { art: a.frisur }, br = k('brille'), m = MIMIK[o.mimik || 'gluecklich'], [al, ar] = o.arme || [16, -16];
   const flecken = o.dreck ? `<g class="dreck" fill="#7a5a38" opacity="${klemm(o.dreck, 0, 1) * .75}"><path d="M78 166Q92 154 104 166T96 186Q78 188 78 166ZM196 82Q214 74 220 90T204 104Q190 98 196 82Z"/><ellipse cx="206" cy="184" rx="15" ry="9" transform="rotate(-20 206 184)"/><path d="M122 262Q138 252 146 266T134 284Q118 282 122 262ZM170 292Q182 286 186 296T174 306Z"/><circle cx="122" cy="68" r="6"/><circle cx="176" cy="206" r="5"/></g>` : '';
   const kopf = `<g class="kopf"><g class="haarh">${haareHinten(fr)}</g><g fill="${dunkel(a.haut, .97)}"><ellipse cx="52" cy="140" rx="17" ry="24" transform="rotate(-10 52 140)"/><ellipse cx="248" cy="140" rx="17" ry="24" transform="rotate(10 248 140)"/></g><path d="M44 130Q56 128 55 142T50 153M256 130Q244 128 245 142T250 153" stroke="${a.hautSchatten}" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <clipPath id="k${id}"><path d="${KOPF}"/></clipPath><path d="${KOPF}" fill="${o.krank ? '#e4d29a' : a.haut}"/><g clip-path="url(#k${id})"><path d="M52 60H76Q64 160 122 230H52Z" fill="${a.hautSchatten}" opacity=".38"/></g>${bartBild(a, id)}
+    <clipPath id="k${id}"><path d="${KOPF}"/></clipPath><path d="${KOPF}" fill="${o.krank ? '#e4d29a' : a.haut}"/><g clip-path="url(#k${id})"><path d="M52 60H76Q64 160 122 230H52Z" fill="${a.hautSchatten}" opacity=".38"/></g>${bartBild(a, id, (k('bart') || {}).art)}
     <g class="wangen" fill="${o.krank ? '#e98a4e' : '#ef7f6c'}" opacity="${m[4] * .55}"><ellipse cx="84" cy="176" rx="16" ry="10"/><ellipse cx="216" cy="176" rx="16" ry="10"/></g>
     <g class="augen">${augenBild(m, id)}</g><path d="M156 143Q163 156 159 161Q151 169 142 162" fill="none" stroke="${a.hautSchatten}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><g class="mund">${mundBild(m[0], o.offen || 0)}</g>${flecken && o.nurKopf ? flecken : ''}
     ${br ? Kleid.brille(br) : ''}<g class="brauen">${brauenBild(m)}</g>${haareVorn(hut && !['krone', 'party', 'hund'].includes(hut.art), fr)}${hut ? `<g class="hut">${Kleid.hut(hut)}</g>` : ''}</g>`;
-  const arm = (x, w, s, c) => `<g class="arm ${c}" transform="translate(${x} 228) rotate(${w})">${Kleid.arm(k('oben'), s)}</g>`;
-  const innen = o.nurKopf ? kopf : `<ellipse class="schatten" cx="150" cy="386" rx="78" ry="11" fill="#1b2350" opacity=".18"/><g class="koerper">${Kleid.beine(k('unten'))}${arm(110, al, 1, 'l')}${arm(190, ar, -1, 'r')}<path d="M134 204H166V228Q150 238 134 228Z" fill="${a.hautSchatten}"/>${Kleid.rumpf(k('oben'), id)}${kopf}${flecken}</g>`;
+  const arm = (x, w, s, c) => `<g class="arm ${c}" transform="translate(${x} 228) rotate(${w})">${Kleid.arm(k('oben'), s, c === 'r' && k('uhr'))}</g>`;
+  const innen = o.nurKopf ? kopf : `<ellipse class="schatten" cx="150" cy="386" rx="78" ry="11" fill="#1b2350" opacity=".18"/><g class="koerper">${Kleid.beine(k('unten'), k('schuhe'))}${arm(110, al, 1, 'l')}${arm(190, ar, -1, 'r')}<path d="M134 204H166V228Q150 238 134 228Z" fill="${a.hautSchatten}"/>${Kleid.rumpf(k('oben'), id)}${k('guertel') ? Kleid.guertel(k('guertel')) : ''}${kopf}${flecken}</g>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" class="fritz" viewBox="${o.box || (o.nurKopf ? '20 -40 260 276' : '-10 -44 320 444')}" ${o.w ? `width="${o.w}" height="${o.h}"` : ''}>${innen}</svg>`;
 }
 /* SVG als Bild für die Minispiele: einmal gerastert, damit es flüssig bleibt */
@@ -158,12 +178,19 @@ const Fritz = {
   mimik: 'gluecklich', kurz: null, blick: [0, 0], blickZiel: [0, 0], offen: 0, huepf: 0, dreh: 0, quetsch: 0, arme: [16, -16], armZiel: null, t: 0, blinz: 2,
   bauen() {
     const m = stimmung();
-    this.wurzel = $('#fritz'); this.wurzel.innerHTML = fritzSVG({ mimik: this.jetzt(), dreck: klemm((62 - Z.w.sauber) / 50, 0, 1), krank: Z.krank });
+    this.wurzel = $('#fritz'); this.wurzel.innerHTML = fritzSVG({ outfit: this.anzug(), mimik: this.jetzt(), dreck: klemm((62 - Z.w.sauber) / 50, 0, 1), krank: Z.krank });
     const s = this.wurzel.firstElementChild;
     this.t_ = { svg: s, koerper: $('.koerper', s), kopf: $('.kopf', s), augen: $('.augen', s), mund: $('.mund', s), brauen: $('.brauen', s), wangen: $('.wangen', s), l: $('.arm.l', s), r: $('.arm.r', s) };
     this.gemalt = this.jetzt(); this.stand = this.standKey(); this.pup();
   },
-  standKey: () => JSON.stringify(Z.outfit) + Z.krank + Math.round(klemm((62 - Z.w.sauber) / 50, 0, 1) * 8),
+  // Im Bad trägt er die pinke Badehose, im Schlaf den Schlafanzug, sonst das gewählte Outfit
+  anzug() {
+    const nackt = { art: 'nackt', farbe: INHALT.aussehen.haut }, fuss = { art: 'barfuss' }, o = Z.outfit;
+    if (Raum.id === 'bad') return { haare: o.haare, bart: o.bart, oben: nackt, unten: 'u-bade', schuhe: fuss };
+    if (Z.schlaeft) return { haare: o.haare, bart: o.bart, oben: 'o-shirt', unten: 'u-karo', schuhe: fuss };
+    return o;
+  },
+  standKey: () => JSON.stringify(Fritz.anzug()) + Z.krank + Math.round(klemm((62 - Z.w.sauber) / 50, 0, 1) * 8),
   pup() { this.p = [...this.t_.augen.querySelectorAll('.pupille')]; this.lider = [...this.t_.augen.querySelectorAll('.lid')]; this.mundWar = null; },
   jetzt() { if (this.kurz && this.kurz.bis > performance.now()) return this.kurz.m; const s = stimmung(); return s === 'schlaeft' && this.wachBis > performance.now() ? 'muede' : s; },
   zeig(m, ms = 1500) { this.kurz = { m, bis: performance.now() + ms }; },

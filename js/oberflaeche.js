@@ -77,8 +77,12 @@ async function hundKommt() {
 function kleidBild(k) {
   if (k.teil === 'hut') return `<svg viewBox="10 -46 280 168">${Kleid.hut(k)}</svg>`;
   if (k.teil === 'haare') return fritzSVG({ nurKopf: true, outfit: { haare: k.id }, box: '24 0 252 244' });
+  if (k.teil === 'bart') return fritzSVG({ nurKopf: true, mimik: 'froh', outfit: { haare: Z.outfit.haare, bart: k.id }, box: '72 128 156 130' });
+  if (k.teil === 'schuhe') return `<svg viewBox="94 334 112 62">${Kleid.schuh(k)}</svg>`;
+  if (k.teil === 'guertel') return `<svg viewBox="98 284 104 60">${Kleid.guertel(k)}</svg>`;
+  if (k.teil === 'uhr') return `<svg viewBox="-20 36 40 38">${Kleid.uhr(k)}</svg>`;
   if (k.teil === 'brille') return `<svg viewBox="44 84 212 104">${Kleid.brille(k)}</svg>`;
-  if (k.teil === 'unten') return `<svg viewBox="82 292 136 100">${Kleid.beine(k)}</svg>`;
+  if (k.teil === 'unten') return `<svg viewBox="82 292 136 100">${Kleid.beine(k, k.art === 'bade' ? { art: 'barfuss' } : null)}</svg>`;
   return `<svg viewBox="70 198 160 128"><g transform="translate(110 228) rotate(24)">${Kleid.arm(k, 1)}</g><g transform="translate(190 228) rotate(-24)">${Kleid.arm(k, -1)}</g>${Kleid.rumpf(k, 'b' + (++svgNr))}</svg>`;
 }
 const tapeteBild = t => `<svg viewBox="0 0 120 120"><clipPath id="tp${++svgNr}"><rect width="120" height="120" rx="18"/></clipPath><g clip-path="url(#tp${svgNr})">${wandMuster(t.muster, t.wand || '#ffd37a', t.wand2 || '#ffc65c')}</g></svg>`;
@@ -101,14 +105,15 @@ const Laden = {
   zeig(tab, oben) {
     if (tab) this.tab = tab; const T = [['essen', 'Essen'], ['kleid', 'Kleidung'], ['tapete', 'Tapeten'], ['medizin', 'Medizin']];
     const L = { essen: INHALT.essen, kleid: INHALT.kleidung, tapete: INHALT.tapeten, medizin: INHALT.medizin }[this.tab];
-    const karten = [...L].filter(x => x.preis).sort((a, b) => a.ab - b.ab || a.preis - b.preis).map(x => {
-      const zu = x.ab > Z.level, hat = Z.besitz.includes(x.id), n = this.tab === 'essen' ? Z.vorrat[x.id] : this.tab === 'medizin' ? Z.medizin[x.id] : 0;
-      return `<button class="ware ${zu ? 'zu' : ''}" data-a="kauf" data-x="${x.id}" ${zu ? 'aria-disabled="true"' : ''}>${bildVon(this.tab, x)}<span>${sicher(x.name)}</span>${zu ? `<span class="preis zu">ab Level ${x.ab}</span>` : hat ? '<span class="preis ok">gehört dir</span>' : preisSchild(x.preis)}${n ? `<b class="menge">${n}</b>` : ''}</button>`;
+    const karten = [...L].filter(x => x.preis || x.medaillen).sort((a, b) => (a.ab || 99) - (b.ab || 99) || a.preis - b.preis).map(x => {
+      const zu = x.ab > Z.level || (x.medaillen && !Z.besitz.includes(x.id)), hat = Z.besitz.includes(x.id), n = this.tab === 'essen' ? Z.vorrat[x.id] : this.tab === 'medizin' ? Z.medizin[x.id] : 0;
+      return `<button class="ware ${zu ? 'zu' : ''}" data-a="kauf" data-x="${x.id}" ${zu ? 'aria-disabled="true"' : ''}>${bildVon(this.tab, x)}<span>${sicher(x.name)}</span>${zu ? `<span class="preis zu">${x.medaillen ? x.medaillen + ' Medaillen' : 'ab Level ' + x.ab}</span>` : hat ? '<span class="preis ok">gehört dir</span>' : preisSchild(x.preis)}${n ? `<b class="menge">${n}</b>` : ''}</button>`;
     }).join('');
     Blatt.auf('Laden', `<div class="gitter">${karten}</div>`, { geld: 1, n: 'laden', reiter: reiter('ladenTab', T, this.tab), oben });
   },
   async kauf(id) {
     const x = [...INHALT.essen, ...INHALT.kleidung, ...INHALT.tapeten, ...INHALT.medizin].find(e => e.id === id);
+    if (x.medaillen && !Z.besitz.includes(id)) { Ton.fx.schlecht(); return HUD.toast(`Du hast ${MEDAILLEN.summe()} von ${x.medaillen} Medaillen`, 'schloss'); }
     if (x.ab > Z.level) { Ton.fx.schlecht(); return HUD.toast(`Gibt es ab Level ${x.ab}`, 'schloss'); }
     if (Z.besitz.includes(id)) { if (this.tab === 'kleid') { Blatt.zu(); Raum.geh('schrank'); Schrank.trage(id); } else this.tapete(x); return; }
     if (Z.muenzen < x.preis) { Ton.fx.schlecht(); return HUD.toast('Dafür fehlen noch ' + (x.preis - Z.muenzen) + ' Münzen'); }
@@ -130,7 +135,7 @@ const Aufgaben = {
   zeig() {
     const t = Z.tag, alle = t.aufgaben.every(a => a.geholt);
     Blatt.auf('Heute', `<div class="zeile ${t.geschenk ? 'fertig' : ''}">${ding(t.geschenk ? 'f-postkarte' : 'geschenk', 44)}<div><b>${t.geschenk ? 'Nachricht von Fritz' : 'Ein Geschenk von Fritz'}</b><p>${t.geschenk ? sicher(t.nachricht || '') : 'Jeden Tag ein neues.'}</p></div>${t.geschenk ? '' : '<button class="knopf gelb klein" data-a="geschenk">Auf</button>'}</div>
-      <h3 class="zwi">Aufgaben</h3>${t.aufgaben.map((a, i) => `<div class="zeile ${a.geholt ? 'fertig' : ''}"><div><b>${a.text}</b><div class="balken"><i style="width:${a.stand / a.n * 100}%"></i></div></div>${a.geholt ? `<span style="width:26px;color:var(--gruen)">${SYM.haken}</span>` : a.stand >= a.n ? `<button class="knopf gelb klein" data-a="lohn" data-x="${i}">+${a.lohn}</button>` : `<span>${a.stand}/${a.n}</span>`}</div>`).join('')}
+      ${Duell.zeile()}<h3 class="zwi">Aufgaben</h3>${t.aufgaben.map((a, i) => `<div class="zeile ${a.geholt ? 'fertig' : ''}"><div><b>${a.text}</b><div class="balken"><i style="width:${a.stand / a.n * 100}%"></i></div></div>${a.geholt ? `<span style="width:26px;color:var(--gruen)">${SYM.haken}</span>` : a.stand >= a.n ? `<button class="knopf gelb klein" data-a="lohn" data-x="${i}">+${a.lohn}</button>` : `<span>${a.stand}/${a.n}</span>`}</div>`).join('')}
       <div class="zeile ${t.bonus ? 'fertig' : ''}">${ding('gold', 44)}<div><b>Alle drei geschafft</b><p>50 Münzen und etwas zu essen</p></div>${t.bonus ? `<span style="width:26px;color:var(--gruen)">${SYM.haken}</span>` : `<button class="knopf gelb klein" data-a="bonus" ${alle ? '' : 'disabled'}>Holen</button>`}</div>
       <p style="text-align:center;padding:8px 10px 0;font-size:15px">Du warst schon an ${Z.besuche} ${Z.besuche === 1 ? 'Tag' : 'Tagen'} hier.${(m => m ? ` Bei ${m} gibt es ${MEILEN[m]} Münzen extra.` : '')(Object.keys(MEILEN).find(m => m > Z.besuche))}</p>`, { n: 'aufgaben', geld: 1 });
   },
@@ -150,8 +155,9 @@ const Album = {
     return {
       funde: ['Fundstücke', INHALT.funde.map(f => ({ id: f.id, name: f.name, text: f.text, bild: ding(f.id), selten: f.selten, wo: 'Zu finden: ' + (INHALT.geschichte.find(g => g.id === f.ort) || {}).ort }))],
       essen: ['Essen', INHALT.essen.map(e => ({ id: 'e-' + e.id, name: e.name, text: e.liebling ? 'Eins seiner Lieblingsessen.' : 'Schon mal probiert.', bild: ding(e.id), wo: 'Fütter Fritz damit.' }))],
-      kleid: ['Kleidung', INHALT.kleidung.filter(k => k.preis).map(k => ({ id: 'k-' + k.id, name: k.name, text: 'Hängt im Schrank.', bild: kleidBild(k), wo: `Im Laden ab Level ${k.ab}.` }))],
+      kleid: ['Kleidung', INHALT.kleidung.filter(k => k.preis || k.medaillen).map(k => ({ id: 'k-' + k.id, name: k.name, text: 'Hängt im Schrank.', bild: kleidBild(k), wo: k.medaillen ? `Gibt es für ${k.medaillen} Medaillen.` : `Im Laden ab Level ${k.ab}.` }))],
       momente: ['Momente', MOMENTE.map(m => ({ id: m[0], name: m[1], text: m[2], bild: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#c78a17"/><circle cx="32" cy="30" r="27" fill="#ffd25e"/><g transform="translate(14 12) scale(1.500)" fill="#a3660c"><path d="M12 1.500L15.300 8.400L22.800 9.300L17.300 14.500L18.700 22L12 18.300L5.300 22L6.700 14.500L1.200 9.300L8.700 8.400Z"/></g></svg>`, wo: m[2] }))],
+      medaillen: ['Medaillen', Object.entries(MEDAILLEN.ziele).flatMap(([id, zi]) => zi.map((z, i) => ({ id: `md-${id}-${i + 1}`, name: `${INHALT.spiele[id].name}: ${MEDAILLEN.namen[i]}`, text: `${z}${MEDAILLEN.einheit(id)} geschafft.`, bild: MEDAILLEN.bild(i + 1), selten: i + 1, wo: `Hol ${z}${MEDAILLEN.einheit(id)}.` })))],
       orte: ['Orte', INHALT.geschichte.map(g => ({ id: 'o-' + g.id, name: g.ort, text: 'Kapitel „' + g.titel + '“', bild: `<svg viewBox="0 200 400 400">${SZENE[g.szene]()}</svg>`, wo: 'Kommt in der Geschichte.' }))],
       ...(INHALT.fotos.length ? { fotos: ['Fotos', INHALT.fotos.map((f, i) => ({ id: 'p-' + i, name: f.titel || 'Foto ' + (i + 1), text: f.text || '', bild: `<img src="${sicher(f.datei)}" alt="" loading="lazy">`, foto: f.datei, leer: ding('foto'), wo: 'Finde das Paar im Memory.' }))] } : {}),
     };

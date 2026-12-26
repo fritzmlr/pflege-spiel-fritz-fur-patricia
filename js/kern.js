@@ -26,11 +26,11 @@ function neuerStand() {
     w: { hunger: 62, sauber: 70, energie: 80, spass: 60, gesund: 95 },
     muenzen: 60, xp: 0, level: 1,
     vorrat: { pfannkuchen: 2, muesli: 2, apfel: 1 }, medizin: { tee: 1 },
-    besitz: INHALT.kleidung.filter(k => !k.preis).map(k => k.id).concat('t-standard'),
-    outfit: { haare: 'f-kurz', oben: 'o-hoodie-blau', unten: 'u-baggy', hut: null, brille: null },
+    besitz: INHALT.kleidung.filter(k => !k.preis && !k.medaillen).map(k => k.id).concat('t-standard'),
+    outfit: { haare: 'f-kurz', oben: 'o-hoodie-blau', unten: 'u-baggy', hut: null, brille: null, bart: 'bart-voll', schuhe: 's-asics', guertel: null, uhr: null },
     tapete: {}, album: {}, zaehler: {}, rekord: {}, sterne: {},
     tag: null, besuche: 0, nachricht: 0, kapitel: 0, kapitelBasis: {}, briefGelesen: false,
-    schlaeft: false, krank: false, beleidigt: 0, socken: 0, hund: null, funde: {}, belohnt: {}, feste: {},
+    schlaeft: false, krank: false, beleidigt: 0, socken: 0, hund: null, funde: {}, belohnt: {}, feste: {}, haufen: null,
     opt: { stimme: true, ton: true, musik: true, stumm: false },
   };
 }
@@ -43,7 +43,7 @@ function mische(a, b) { // fehlende Felder aus neuen Versionen ergänzen
 const Speicher = {
   laden() {
     for (const k of [SCHLUESSEL, SCHLUESSEL + '-b']) {
-      try { const r = JSON.parse(localStorage.getItem(k)); if (r && r.v === 1 && r.w) { Z = mische(neuerStand(), r); for (const k of INHALT.kleidung) if (!k.preis && !Z.besitz.includes(k.id)) Z.besitz.push(k.id); return true; } } catch (e) { speicherGeht = speicherGeht && e instanceof SyntaxError; }
+      try { const r = JSON.parse(localStorage.getItem(k)); if (r && r.v === 1 && r.w) { Z = mische(neuerStand(), r); for (const k of INHALT.kleidung) if (!k.preis && !k.medaillen && !Z.besitz.includes(k.id)) Z.besitz.push(k.id); return true; } } catch (e) { speicherGeht = speicherGeht && e instanceof SyntaxError; }
     }
     return false;
   },
@@ -123,6 +123,7 @@ const AUFGABEN = [
   ['memory', 1, 'Gewinne ein Memory', 25], ['kochen', 2, 'Koch 2x mit Fritz', 25], ['wuff', 5, 'Entlock ihm 5x Wuff', 10],
   ['umziehen', 1, 'Zieh Fritz etwas anderes an', 15], ['socke', 2, 'Räum 2 Socken weg', 15], ['ball', 8, 'Spiel 8x den Ball', 15],
   ['klavier', 1, 'Spiel ein Lied am Klavier', 25, 4], ['elfmeter', 1, 'Schieß Elfmeter', 20, 6], ['rad', 1, 'Mach eine Radtour', 20, 9], ['gym', 1, 'Schick Fritz ins Gym', 20, 12],
+  ['turm', 1, 'Stapel einen Pfannkuchenturm', 20, 2], ['haufen', 1, 'Spiel eine Runde Naschhaufen', 25, 3], ['duell', 1, 'Gewinn das Duell gegen Fritz', 30],
   ['fund', 1, 'Finde etwas an einem Ort', 25, 3, () => Z.kapitel > 0],
 ];
 function neuerTag() {

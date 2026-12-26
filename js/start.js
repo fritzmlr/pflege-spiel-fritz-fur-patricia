@@ -20,7 +20,7 @@ const Start = {
     if (!Z.intro) return this.intro();
     const f = INHALT.tage[tagMonat()], fk = heute(); if (Z.schlaeft) { Blase.sag('Psst. Er schläft noch.', 2600); }
     else { const h = new Date().getHours(); this.weg > 172800 ? sprich('vermisst', { vorrang: true }) : h >= 5 && h < 11 && this.weg > 14400 ? sprich('guten-morgen', { vorrang: true }) : sprich('hallo', { vorrang: true }); Fritz.jubel(900); FX.herzen(4); }
-    if (f && !Z.feste[fk]) { await warte(2300); await this.fest(f, fk); } levelFeiern();
+    await warte(2300); if (f && !Z.feste[fk]) await this.fest(f, fk); else await Unterwegs.pruef(this.weg); levelFeiern();
   },
   async fest(f, fk) { Z.feste[fk] = 1; let ess = ''; if (f.essen) { Z.vorrat[f.essen] = (Z.vorrat[f.essen] || 0) + 1; ess = ` und ${essenVon(f.essen).name}`; } muenzen(f.muenzen); Speicher.sichern(); Ton.fx.level(); FX.konfetti(70); Raum.schale(); await Meldung.zeig({ bild: ding(f.essen || 'geschenk', 100), titel: sicher(f.titel), text: `${sicher(f.text)}<br>Plus ${f.muenzen} Münzen${ess}.`, knoepfe: [['ok', 'Danke, Maus']] }); sprich('froh', { vorrang: true }); },
   async intro() {
@@ -31,7 +31,7 @@ const Start = {
     Blase.sag('Unten wechselst du die Räume. Bei dem Zettel links wartet jeden Tag ein Geschenk.', 7000); Z.intro = true; muenzen(40); Speicher.sichern(); HUD.toast('40 Münzen zum Start', 'stern'); HUD.punkte(); await warte(4000); const f = INHALT.tage[tagMonat()]; if (f && !Z.feste[heute()]) { await warte(2500); await this.fest(f, heute()); }
   },
   zurueck() { // App war im Hintergrund
-    const s = (Date.now() - Z.zuletzt) / 1000; if (s > 5) zeitVergeht(s, true); const neu = neuerTag(); if (neu) { this.deko(); HUD.punkte(); } if (s > 3600 && this.drin && !Z.schlaeft && Leben.frei()) setTimeout(() => sprich(s > 172800 ? 'vermisst' : 'hallo'), 700); if (s > 1800 && RAUM[Raum.id] && $('#spiel').hidden) Raum.geh(Z.schlaeft ? 'schlaf' : Raum.id); HUD.neu(); Speicher.sichern();
+    const s = (Date.now() - Z.zuletzt) / 1000; if (s > 5) zeitVergeht(s, true); const neu = neuerTag(); if (neu) { this.deko(); HUD.punkte(); } if (s > 3600 && this.drin && !Z.schlaeft && Leben.frei()) setTimeout(() => sprich(s > 172800 ? 'vermisst' : 'hallo'), 700); if (this.drin) setTimeout(() => Unterwegs.pruef(s), 2200); if (s > 1800 && RAUM[Raum.id] && $('#spiel').hidden) Raum.geh(Z.schlaeft ? 'schlaf' : Raum.id); HUD.neu(); Speicher.sichern();
   },
   deko() {
     const f = INHALT.tage[tagMonat()], d = $('#deko'); d.innerHTML = ''; if (!f || !f.deko || RUHIG) return; const C = ['#2b5fd9', '#ffd25e', '#e24a6e', '#fff', '#3f9b5e'];
