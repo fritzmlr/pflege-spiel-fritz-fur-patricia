@@ -79,7 +79,7 @@ const Raum = {
   gesundet(war) { if (Z.w.gesund >= 65) Z.krank = false; if (war && !Z.krank) { FX.konfetti(24); Fritz.jubel(); sprich('gewonnen', { vorrang: true }); HUD.toast('Fritz ist wieder gesund', 'gesund'); ereignis('geheilt'); xp(25); } HUD.punkte(); },
   /* ----- Bad ----- */
   schwammKlau() { this.schwammWeg = true; this.schale(); const e = el(`<div class="fx" id="klau" style="left:50%;transform:translateX(-50%) rotate(-12deg)">${ding('schwamm', 74)}</div>`); $('#dinge').append(e); const r = $('#fritz').getBoundingClientRect(), a = $('#app').getBoundingClientRect(); e.style.top = r.top - a.top - 14 + 'px'; Fritz.zeig('frech', 4000); setTimeout(() => { if (this.schwammWeg) spruch('schwamm'); }, 500); },
-  schwammZurueck() { this.schwammWeg = false; const e = $('#klau'); if (e) e.animate([{}, { translate: '0 300px', rotate: '200deg' }], { duration: 480, easing: 'ease-in' }).onfinish = () => e.remove(); muenzen(5); sprich('immer-recht', { vorrang: true }); ereignis('ragebait'); this.schale(); },
+  schwammZurueck() { this.schwammWeg = false; const e = $('#klau'); if (e) e.animate([{}, { translate: '0 300px', rotate: '200deg' }], { duration: 480, easing: 'ease-in' }).onfinish = () => e.remove(); muenzen(3); sprich('immer-recht', { vorrang: true }); ereignis('ragebait'); this.schale(); },
   schrubb(x, y, d) {
     this.sd = (this.sd || 0) + d; if (this.sd < 34) return; this.sd = 0; Ton.fx.blase(); if (Z.w.sauber < 72) plus('sauber', 1.700); Fritz.zeig('kraulen', 500);
     if (this.schaum.length < 24) { const a = $('#app').getBoundingClientRect(), g = zufall(28, 58), e = el(`<i class="schaum" style="width:${g}px;height:${g}px;left:${x - a.left - g / 2 + zufall(-14, 14)}px;top:${y - a.top - g / 2 + zufall(-14, 14)}px"></i>`); $('#dinge').append(e); this.schaum.push({ e, x, y }); this.spuel = 0; } HUD.neu();
@@ -97,12 +97,12 @@ const Raum = {
   async suchen() {
     const o = this.id.slice(4); if (Z.tag.orte[o]) return; Z.tag.orte[o] = 1; this.schale(); Ton.fx.wusch(); Fritz.zeig('staunen', 1500);
     const topf = INHALT.funde.filter(f => f.ort === o).flatMap(f => Array([0, 50, 30, 14, 5][f.selten]).fill(f)), f = wahl(topf), neu = !Z.album[f.id]; await warte(900);
-    Z.funde[f.id] = (Z.funde[f.id] || 0) + 1; if (neu) { Z.album[f.id] = Date.now(); xp(20 * f.selten); } const geld = neu ? 15 * f.selten : 10 * f.selten; muenzen(geld); ereignis('fund'); f.selten >= 3 ? (Ton.fx.selten(), FX.konfetti()) : Ton.fx.gut();
+    Z.funde[f.id] = (Z.funde[f.id] || 0) + 1; if (neu) { Z.album[f.id] = Date.now(); xp(20 * f.selten); } const geld = neu ? 10 * f.selten : 6 * f.selten; muenzen(geld); ereignis('fund'); f.selten >= 3 ? (Ton.fx.selten(), FX.konfetti()) : Ton.fx.gut();
     await Meldung.zeig({ bild: `<div class="sticker selten${f.selten}" style="width:150px">${ding(f.id)}</div>`, titel: sicher(f.name), text: `${sicher(f.text)}<br>${['', 'Häufig', 'Ungewöhnlich', 'Selten', 'Sehr selten'][f.selten]}, plus ${geld} Münzen${neu ? '' : ` (${Z.funde[f.id]}x gefunden)`}`, knoepfe: [['ok', 'Einpacken']] }); levelFeiern();
   },
   socken() {
     document.querySelectorAll('.sockeb').forEach(e => e.remove()); if (!RAUM[this.id]) return;
-    for (let i = 0; i < Z.socken; i++) { if (i && Math.random() < .5) continue; const e = el(`<button class="sockeb" aria-label="Socke aufheben" style="left:${Z.hund && !$('#hund').classList.contains('rechts') ? zufall(68, 84) : zufall(3, 16)}%;bottom:calc(var(--su) + ${182 + i * 34 + zufall(0, 14)}px);rotate:${zufall(-70, 70)}deg">${ding('socke', 46)}</button>`); e.onclick = ev => { ev.stopPropagation(); if (e.weg) return; e.weg = 1; Ton.fx.plopp(); Z.socken = Math.max(0, Z.socken - 1); const r = e.getBoundingClientRect(); FX.zahl('+4', r.left + 20, r.top); e.remove(); muenzen(4); xp(3); ereignis('socke'); if (Math.random() < .3) spruch('socken'); }; $('#dinge').append(e); }
+    for (let i = 0; i < Z.socken; i++) { if (i && Math.random() < .5) continue; const e = el(`<button class="sockeb" aria-label="Socke aufheben" style="left:${Z.hund && !$('#hund').classList.contains('rechts') ? zufall(68, 84) : zufall(3, 16)}%;bottom:calc(var(--su) + ${182 + i * 34 + zufall(0, 14)}px);rotate:${zufall(-70, 70)}deg">${ding('socke', 46)}</button>`); e.onclick = ev => { ev.stopPropagation(); if (e.weg) return; e.weg = 1; Ton.fx.plopp(); Z.socken = Math.max(0, Z.socken - 1); const r = e.getBoundingClientRect(); FX.zahl('+3', r.left + 20, r.top); e.remove(); muenzen(3); xp(3); ereignis('socke'); if (Math.random() < .3) spruch('socken'); }; $('#dinge').append(e); }
   },
 };
 AKTION.spielZu = x => { Ton.fx.schlecht(); HUD.toast(`${INHALT.spiele[x].name} gibt es ab Level ${INHALT.spiele[x].ab}`, 'schloss'); };
@@ -111,7 +111,7 @@ AKTION.spielZu = x => { Ton.fx.schlecht(); HUD.toast(`${INHALT.spiele[x].name} g
 const Ball = {
   bauen() { this.weg(); const a = $('#app'); this.b = el(`<button id="ballb" aria-label="Ball">${ding('ball', 64)}</button>`); $('#dinge').append(this.b); this.x = a.clientWidth * .82; this.y = a.clientHeight - 270; this.vx = this.vy = 0; this.serie = 0; this.b.onpointerdown = e => { e.stopPropagation(); Ton.start(); this.kick(e); }; },
   weg() { if (this.b) this.b.remove(); this.b = null; },
-  kick(e) { const r = this.b.getBoundingClientRect(); this.vy = -zufall(560, 680); this.vx = (r.left + 32 - e.clientX) * 7 + zufall(-60, 60); this.serie++; Ton.fx.kick(); ereignis('ball'); plus('spass', .7); if (this.serie > 1) FX.zahl(this.serie, r.left + 32, r.top); if (this.serie > (Z.rekord.ball || 0)) Z.rekord.ball = this.serie; inEinerRunde('ball', this.serie); if (this.serie % 10 === 0) { muenzen(8); xp(6); Fritz.jubel(900); } HUD.neu(); },
+  kick(e) { const r = this.b.getBoundingClientRect(); this.vy = -zufall(560, 680); this.vx = (r.left + 32 - e.clientX) * 7 + zufall(-60, 60); this.serie++; Ton.fx.kick(); ereignis('ball'); plus('spass', .7); if (this.serie > 1) FX.zahl(this.serie, r.left + 32, r.top); if (this.serie > (Z.rekord.ball || 0)) Z.rekord.ball = this.serie; inEinerRunde('ball', this.serie); if (this.serie % 10 === 0) { muenzen(5); xp(6); Fritz.jubel(900); } HUD.neu(); },
   bild(dt) {
     if (!this.b) return; const a = $('#app'), w = a.clientWidth, bod = a.clientHeight - 262; this.vy += 1150 * dt; this.x += this.vx * dt; this.y += this.vy * dt;
     if (this.x < 0) { this.x = 0; this.vx = Math.abs(this.vx) * .8; } if (this.x > w - 64) { this.x = w - 64; this.vx = -Math.abs(this.vx) * .8; }
@@ -138,7 +138,7 @@ const Finger = {
   tipp() {
     const t = Date.now(); if (Z.schlaeft) { Ton.sag('schnarchen'); Fritz.quetsch = .05; return; } if (Raum.schwammWeg) return Raum.schwammZurueck();
     Fritz.quetsch = .09; Fritz.hops(5);
-    if (Raum.bait) { Raum.bait.n++; Ton.fx.plopp(); if (Raum.bait.n >= 3) { Raum.bait = null; muenzen(8); xp(8); Fritz.zeig('beleidigt', 700); setTimeout(() => sprich('immer-recht', { vorrang: true }), 350); ereignis('ragebait'); } else Blase.sag(`${sicher(wahl(['Nö.', 'Trotzdem.', 'Ich bleib dabei.', 'Beweis es.']))}<small>Noch ${3 - Raum.bait.n}x stupsen</small>`, 4000, 'bait'); return; }
+    if (Raum.bait) { Raum.bait.n++; Ton.fx.plopp(); if (Raum.bait.n >= 3) { Raum.bait = null; muenzen(5); xp(8); Fritz.zeig('beleidigt', 700); setTimeout(() => sprich('immer-recht', { vorrang: true }), 350); ereignis('ragebait'); } else Blase.sag(`${sicher(wahl(['Nö.', 'Trotzdem.', 'Ich bleib dabei.', 'Beweis es.']))}<small>Noch ${3 - Raum.bait.n}x stupsen</small>`, 4000, 'bait'); return; }
     this.zeiten = this.zeiten.filter(x => t - x < 3200).concat(t);
     if (Z.beleidigt > t) { Ton.sag('beleidigt'); return spruch('beleidigt'); }
     if (this.zeiten.length >= 8) { this.zeiten = []; Z.beleidigt = t + 90000; sprich('beleidigt', { vorrang: true }); ereignis('beleidigt'); return; }
@@ -181,6 +181,6 @@ const Leben = {
     const gold = Math.random() < .45, kg = !gold && Math.random() < .4, e = el(`<button class="fliegt" aria-label="Fangen" style="width:84px;left:0;top:0">${gold ? ding('gold', 72) : kg ? KAENGURU : ding('f-ente', 66)}</button>`), a = $('#app'), w = a.clientWidth, y = gold ? a.clientHeight * .3 : a.clientHeight - 300; $('#dinge').append(e);
     const n = 9, k = Array.from({ length: n * 2 + 1 }, (_, i) => ({ transform: `translate(${-90 + (w + 180) * i / (n * 2)}px,${y + (gold ? Math.sin(i * .8) * 46 : i % 2 ? (kg ? -62 : -12) : 0)}px)` })), an = e.animate(k, { duration: gold ? 7500 : kg ? 6000 : 9500 });
     an.onfinish = () => e.remove(); if (kg || !gold) Fritz.zeig('staunen', 2000);
-    e.onpointerdown = ev => { ev.stopPropagation(); if (e.weg) return; e.weg = 1; const r = e.getBoundingClientRect(), g = gold ? Math.round(zufall(30, 70)) : 18; muenzen(g); xp(12); FX.zahl('+' + g, r.left + 40, r.top); gold ? (Ton.fx.selten(), ereignis('goldfang')) : (Ton.fx.gut(), ereignis('gast')); FX.herzen(3, r.left + 40, r.top); e.remove(); };
+    e.onpointerdown = ev => { ev.stopPropagation(); if (e.weg) return; e.weg = 1; const r = e.getBoundingClientRect(), g = gold ? Math.round(zufall(20, 45)) : 10; muenzen(g); xp(12); FX.zahl('+' + g, r.left + 40, r.top); gold ? (Ton.fx.selten(), ereignis('goldfang')) : (Ton.fx.gut(), ereignis('gast')); FX.herzen(3, r.left + 40, r.top); e.remove(); };
   },
 };

@@ -61,7 +61,7 @@ const Meldung = {
 };
 async function levelFeiern() {
   while (levelAuf.length) {
-    const l = levelAuf.shift(), geld = 20 + l * 5, neu = freiAb(l); Z.muenzen += geld; HUD.neu(); Speicher.bald(); Ton.fx.level(); FX.konfetti(); Fritz.jubel(1600);
+    const l = levelAuf.shift(), geld = 10 + l * 2, neu = freiAb(l); Z.muenzen += geld; HUD.neu(); Speicher.bald(); Ton.fx.level(); FX.konfetti(); Fritz.jubel(1600);
     await Meldung.zeig({ titel: `Level ${l}`, text: `Plus ${geld} Münzen.${neu.length ? ' Neu freigeschaltet:' : ''}`, html: neu.length ? `<div class="reihe">${neu.slice(0, 6).map(([a, x]) => `<div>${bildVon(a, x)}<span>${sicher(x.name)}</span></div>`).join('')}</div>` : '', knoepfe: [['ok', 'Super']] });
     if (l === 10 && !Z.hund) await hundKommt();
     HUD.punkte(); if (Raum.id === 'spiel') Raum.schale();
@@ -130,20 +130,20 @@ const Laden = {
 };
 
 /* ---------- Aufgaben ---------- */
-const MEILEN = { 3: 60, 7: 150, 14: 250, 30: 600, 50: 900, 75: 1200, 100: 2000 };
+const MEILEN = { 3: 40, 7: 80, 14: 150, 30: 400, 50: 600, 75: 800, 100: 1500 };
 const Aufgaben = {
   zeig() {
     const t = Z.tag, alle = t.aufgaben.every(a => a.geholt);
     Blatt.auf('Heute', `<div class="zeile ${t.geschenk ? 'fertig' : ''}">${ding(t.geschenk ? 'f-postkarte' : 'geschenk', 44)}<div><b>${t.geschenk ? 'Nachricht von Fritz' : 'Ein Geschenk von Fritz'}</b><p>${t.geschenk ? sicher(t.nachricht || '') : 'Jeden Tag ein neues.'}</p></div>${t.geschenk ? '' : '<button class="knopf gelb klein" data-a="geschenk">Auf</button>'}</div>
       ${Duell.zeile()}<h3 class="zwi">Aufgaben</h3>${t.aufgaben.map((a, i) => `<div class="zeile ${a.geholt ? 'fertig' : ''}"><div><b>${a.text}</b><div class="balken"><i style="width:${a.stand / a.n * 100}%"></i></div></div>${a.geholt ? `<span style="width:26px;color:var(--gruen)">${SYM.haken}</span>` : a.stand >= a.n ? `<button class="knopf gelb klein" data-a="lohn" data-x="${i}">+${a.lohn}</button>` : `<span>${a.stand}/${a.n}</span>`}</div>`).join('')}
-      <div class="zeile ${t.bonus ? 'fertig' : ''}">${ding('gold', 44)}<div><b>Alle geschafft</b><p>80 Münzen und etwas zu essen</p></div>${t.bonus ? `<span style="width:26px;color:var(--gruen)">${SYM.haken}</span>` : `<button class="knopf gelb klein" data-a="bonus" ${alle ? '' : 'disabled'}>Holen</button>`}</div>
+      <div class="zeile ${t.bonus ? 'fertig' : ''}">${ding('gold', 44)}<div><b>Alle geschafft</b><p>${INHALT.geld.alleAufgaben} Münzen und etwas zu essen</p></div>${t.bonus ? `<span style="width:26px;color:var(--gruen)">${SYM.haken}</span>` : `<button class="knopf gelb klein" data-a="bonus" ${alle ? '' : 'disabled'}>Holen</button>`}</div>
       <p style="text-align:center;padding:8px 10px 0;font-size:15px">Du warst schon an ${Z.besuche} ${Z.besuche === 1 ? 'Tag' : 'Tagen'} hier.${(m => m ? ` Bei ${m} gibt es ${MEILEN[m]} Münzen extra.` : '')(Object.keys(MEILEN).find(m => m > Z.besuche))}</p>`, { n: 'aufgaben', geld: 1 });
   },
-  lohn(i) { const a = Z.tag.aufgaben[i]; if (a.geholt || a.stand < a.n) return; a.geholt = true; muenzen(a.lohn); xp(Math.max(30, a.lohn * 1.2)); Ton.fx.muenze(); ereignis('aufgabe'); this.zeig(); },
-  bonus() { if (Z.tag.bonus || !Z.tag.aufgaben.every(a => a.geholt)) return; Z.tag.bonus = true; const e = wahl(INHALT.essen.filter(x => x.ab <= Z.level && x.id !== 'gold')); Z.vorrat[e.id] = (Z.vorrat[e.id] || 0) + 1; muenzen(80); xp(60); Ton.fx.gut(); HUD.toast('In der Küche: ' + e.name, 'hunger'); this.zeig(); },
+  lohn(i) { const a = Z.tag.aufgaben[i]; if (a.geholt || a.stand < a.n) return; a.geholt = true; muenzen(a.lohn); xp(Math.max(30, a.lohn * 1.7)); Ton.fx.muenze(); ereignis('aufgabe'); this.zeig(); },
+  bonus() { if (Z.tag.bonus || !Z.tag.aufgaben.every(a => a.geholt)) return; Z.tag.bonus = true; const e = wahl(INHALT.essen.filter(x => x.ab <= Z.level && x.id !== 'gold')); Z.vorrat[e.id] = (Z.vorrat[e.id] || 0) + 1; muenzen(INHALT.geld.alleAufgaben); xp(60); Ton.fx.gut(); HUD.toast('In der Küche: ' + e.name, 'hunger'); this.zeig(); },
   async geschenk() {
     if (Z.tag.geschenk) return; Z.tag.geschenk = true; const n = INHALT.nachrichten[Z.nachricht++ % INHALT.nachrichten.length]; Z.tag.nachricht = n;
-    const extra = MEILEN[Z.besuche] || 0, geld = 25 + Math.min(Z.besuche, 25) + extra, e = wahl(INHALT.essen.filter(x => x.ab <= Z.level && x.id !== 'gold')); Z.vorrat[e.id] = (Z.vorrat[e.id] || 0) + 1; muenzen(geld); xp(20); Ton.fx.gut(); FX.konfetti(30); HUD.punkte(); Speicher.sichern();
+    const extra = MEILEN[Z.besuche] || 0, geld = INHALT.geld.geschenk + Math.min(Z.besuche, 15) + extra, e = wahl(INHALT.essen.filter(x => x.ab <= Z.level && x.id !== 'gold')); Z.vorrat[e.id] = (Z.vorrat[e.id] || 0) + 1; muenzen(geld); xp(20); Ton.fx.gut(); FX.konfetti(30); HUD.punkte(); Speicher.sichern();
     await Meldung.zeig({ bild: ding(e.id, 90), titel: sicher(n), text: `Dazu ${geld} Münzen und ${sicher(e.name)}.${extra ? ` Und das für ${Z.besuche} Tage mit mir.` : ''}`, knoepfe: [['ok', 'Danke, Maus']] }); if (Blatt.offen()) this.zeig(); levelFeiern();
   },
 };
@@ -187,7 +187,7 @@ const Geschichte = {
   melden() { // geschaffte Ziele einmal feiern
     const g = INHALT.geschichte[Z.kapitel]; if (!g) return; const da = g.ziele.map((z, i) => i).filter(i => this.stand(g.ziele[i]) >= this.soll(g.ziele[i]));
     if (!Z.zielDa || Z.zielDa.k !== Z.kapitel) { Z.zielDa = { k: Z.kapitel, l: da }; return; }
-    for (const i of da) if (!Z.zielDa.l.includes(i)) { Z.zielDa.l.push(i); Z.muenzen += 25; HUD.toast(`Ziel geschafft: ${this.text(g.ziele[i])}, plus 25 Münzen`, 'karte'); }
+    for (const i of da) if (!Z.zielDa.l.includes(i)) { Z.zielDa.l.push(i); Z.muenzen += INHALT.geld.kapitelziel; HUD.toast(`Ziel geschafft: ${this.text(g.ziele[i])}, plus ${INHALT.geld.kapitelziel} Münzen`, 'karte'); }
   },
   text(z) { return z[2].replace('{n}', this.soll(z)); },
   bereit() { const g = INHALT.geschichte[Z.kapitel]; return !!g && Z.level >= g.ab && Z.besuche >= (g.tag || 1) && g.ziele.every(z => this.stand(z) >= this.soll(z)); },

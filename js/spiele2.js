@@ -2,7 +2,7 @@
 
 /* ---------- Medaillen: vier Stufen je Spiel ---------- */
 const MEDAILLEN = {
-  namen: ['Bronze', 'Silber', 'Gold', 'Diamant'], farben: [['#d08a4e', '#a4622c'], ['#cfd8ea', '#94a2c0'], ['#ffd25e', '#d99f25'], ['#8fe3f5', '#3fa6cf']], lohn: [40, 80, 150, 300],
+  namen: ['Bronze', 'Silber', 'Gold', 'Diamant'], farben: [['#d08a4e', '#a4622c'], ['#cfd8ea', '#94a2c0'], ['#ffd25e', '#d99f25'], ['#8fe3f5', '#3fa6cf']], lohn: INHALT.geld.medaillen,
   ziele: { fangen: [25, 60, 110, 180], springen: [80, 200, 350, 550], traktor: [250, 600, 1100, 1800], memory: [3, 10, 25, 50], turm: [12, 28, 50, 85], haufen: [400, 1000, 2000, 3000], klavier: [50, 75, 92, 100], elfmeter: [6, 14, 25, 40], rad: [100, 400, 800, 1100], gym: [30, 60, 110, 170] },
   einheit: id => id === 'memory' ? ' Siege' : SPIEL[id].einheit || (id === 'turm' ? ' Etagen' : ' Punkte'),
   wert: id => id === 'memory' ? zahl('memory') : Z.rekord[id] || 0,
@@ -44,17 +44,17 @@ const Duell = {
     const w = await Meldung.zeig({ bild: `<div style="width:130px">${fritzSVG({ nurKopf: 1, mimik: 'frech' })}</div>`, titel: 'Duell gegen Fritz', text: `„${this.text()}“`, knoepfe: [['ok', 'Annehmen'], ['nein', 'Später', 'hell']] });
     if (w === 'ok') { if (Blatt.offen()) Blatt.zu(); Spiele.start(d.id); }
   },
-  gewonnen(id, p) { const d = this.heute(); if (d.id !== id || d.geschafft || p <= d.ziel) return ''; d.geschafft = true; Z.muenzen += 60; xp(30); ereignis('duell'); return '<div class="mneu duell"><b>Fritz geschlagen<br><small>+60 Münzen</small></b></div>'; },
+  gewonnen(id, p) { const d = this.heute(); if (d.id !== id || d.geschafft || p <= d.ziel) return ''; d.geschafft = true; Z.muenzen += INHALT.geld.duell; xp(30); ereignis('duell'); return `<div class="mneu duell"><b>Fritz geschlagen<br><small>+${INHALT.geld.duell} Münzen</small></b></div>`; },
 };
 AKTION.duell = () => Duell.start();
-AKTION.zufallsspiel = () => { const l = Object.keys(INHALT.spiele).filter(id => INHALT.spiele[id].ab <= Z.level && id !== Z.zufallZuletzt).sort((a, b) => zahl(a) - zahl(b)); const id = Math.random() < .5 ? wahl(l.slice(0, Math.ceil(l.length / 2))) : wahl(l); Z.zufallZuletzt = id; Spiele.bonus = 10; Spiele.start(id); };
+AKTION.zufallsspiel = () => { const l = Object.keys(INHALT.spiele).filter(id => INHALT.spiele[id].ab <= Z.level && id !== Z.zufallZuletzt).sort((a, b) => zahl(a) - zahl(b)); const id = Math.random() < .5 ? wahl(l.slice(0, Math.ceil(l.length / 2))) : wahl(l); Z.zufallZuletzt = id; Spiele.bonus = 5; Spiele.start(id); };
 
 /* ---------- Mitbringsel: Was Fritz gemacht hat, während sie weg war ---------- */
 const Unterwegs = {
   async pruef(weg) {
     if (weg < 10800 || Z.schlaeft || Z.krank || !Z.intro || (Z.tag.unterwegs || 0) >= 3 || !Leben.frei()) return;
     Z.tag.unterwegs = (Z.tag.unterwegs || 0) + 1; const l = INHALT.unterwegs; if (!Z.reihe || Z.reihe.length === 0 || Z.reihe.some(i => i >= l.length)) Z.reihe = l.map((_, i) => i).sort(() => Math.random() - .5);
-    const u = l[Z.reihe.pop()]; let text; if (u.essen) { Z.vorrat[u.essen] = (Z.vorrat[u.essen] || 0) + 1; text = `In der Küche: ${essenVon(u.essen).name}.`; } else { const n = Math.round(zufall(12, 28)); Z.muenzen += n; text = `Plus ${n} Münzen.`; }
+    const u = l[Z.reihe.pop()]; let text; if (u.essen) { Z.vorrat[u.essen] = (Z.vorrat[u.essen] || 0) + 1; text = `In der Küche: ${essenVon(u.essen).name}.`; } else { const n = Math.round(zufall(8, 18)); Z.muenzen += n; text = `Plus ${n} Münzen.`; }
     HUD.neu(); Speicher.sichern(); if (Raum.id === 'kueche') Raum.schale(); Ton.fx.gut();
     await Meldung.zeig({ bild: ding(u.essen || u.bild, 100), titel: 'Während du weg warst', text: `${sicher(u.text)}<br><b>${text}</b>`, knoepfe: [['ok', 'Danke, Maus']] }); FX.herzen(4);
   },

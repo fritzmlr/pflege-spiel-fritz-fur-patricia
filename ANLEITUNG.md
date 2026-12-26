@@ -6,6 +6,7 @@ Alles Persönliche steht in **`inhalte.js`**: Texte, Kosenamen, Nachrichten, Ess
 - **Frisuren und Kleidung:** stehen in `inhalte.js` bei `kleidung`. Frisuren haben `teil: 'haare'`, `farbe2` sind die hellen Spitzen.
 - **Tempo der Geschichte:** in `inhalte.js` bei `geschichte`: `ab` ist das nötige Level, `tag` die Zahl der Tage, an denen gespielt wurde. Das letzte Kapitel mit dem Brief kommt frühestens am 30. Spieltag. `ziele` sind die Herausforderungen je Kapitel (Art, Anzahl, Text). Tagesaufgaben stehen in `js/kern.js` bei `PFLEGE` und `SPIELEN`.
 - **Neue Sprüche:** `duell` (Fritz fordert sie heraus, `{x}` ist sein Ergebnis), `unterwegs` (was er gemacht hat, während sie weg war), `traeume` (nach dem Aufwachen).
+- **Geld:** Bei `geld` in `inhalte.js` stellst du ein, wie knapp die Münzen sind.
 - **Medaillen:** Die Ziele je Spiel stehen in `js/spiele2.js` bei `MEDAILLEN`.
 - **Aufnahmen:** Datei in `audio/` mit gleichem Namen ersetzen (MP3). `geheim.mp3` spielt beim Brief am Ende der Geschichte. Fehlt eine Datei, läuft das Spiel trotzdem.
 - **Nach jeder Änderung:** in `sw.js` die Zahl bei `VERSION` um 1 erhöhen, sonst zeigt das Handy die alte Version.

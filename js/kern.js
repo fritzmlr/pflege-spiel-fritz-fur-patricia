@@ -124,20 +124,20 @@ const PFLEGE = [
   ['fund', [1, 2, 3, 3, 4], 'Finde {n} Dinge an euren Orten', 1, () => Z.kapitel > 0],
 ];
 const SPIELEN = [
-  ['spiel', [4, 6, 8, 9, 10], 'Spiel {n} Minispiele'], ['verschieden', [3, 4, 5, 6, 7], 'Spiel {n} verschiedene Minispiele'], ['spielgeld', [80, 150, 220, 300, 400], 'Verdien {n} Münzen in Minispielen'],
+  ['spiel', [4, 6, 8, 9, 10], 'Spiel {n} Minispiele'], ['verschieden', [3, 4, 5, 6, 7], 'Spiel {n} verschiedene Minispiele'], ['spielgeld', [40, 70, 100, 130, 160], 'Verdien {n} Münzen in Minispielen'],
   ['ballen', [3, 5, 8, 11, 14], 'Press {n} Baumwollballen'], ['memory', [1, 2, 2, 3, 3], 'Gewinn {n}x Memory'], ['lied', [1, 1, 2, 2, 3], 'Spiel {n}x ein Lied mit mindestens 2 Sternen', 4], ['duell', [1, 1, 1, 1, 1], 'Gewinn das Duell gegen Fritz'],
 ];
 function koennen(id) { // Ziel richtet sich nach ihrem Rekord, damit es immer knapp machbar ist
   const z = MEDAILLEN.ziele[id], r = Z.rekord[id] || 0, schritt = { haufen: 50, traktor: 10, springen: 5, rad: 10, gym: 5 }[id] || 1;
   let n = Math.max(z[0] * (STUFE() > 1 ? 1 : .7), Math.min(r * zufall(.7, .92), z[3])); if (id === 'klavier') n = Math.min(n, 95);
-  n = Math.max(schritt, Math.round(n / schritt) * schritt); return { e: 'p:' + id, n, text: `${INHALT.spiele[id].name}: ${n}${MEDAILLEN.einheit(id)} in einer Runde`, lohn: 50 };
+  n = Math.max(schritt, Math.round(n / schritt) * schritt); return { e: 'p:' + id, n, text: `${INHALT.spiele[id].name}: ${n}${MEDAILLEN.einheit(id)} in einer Runde`, lohn: INHALT.geld.koennen };
 }
 function neuerTag() {
   if (Z.tag && Z.tag.datum === heute()) return false;
   Z.tag = { datum: heute(), geschenk: false, bonus: false, orte: {}, gespielt: {}, aufgaben: [] }; const duell = Duell.heute(), s = STUFE();
   const eine = (l, lohn) => { const a = wahl(l.filter(a => (a[3] || 1) <= Z.level && (!a[4] || a[4]()))), n = a[0] === 'fund' ? Math.min(Z.kapitel, a[1][s]) : a[1][s]; return { e: a[0], n, text: a[2].replace('{n}', n).replace('1 Dinge', '1 Ding'), lohn }; };
   const ids = Object.keys(INHALT.spiele).filter(id => INHALT.spiele[id].ab <= Z.level && id !== 'memory' && id !== duell.id).sort(() => Math.random() - .5).slice(0, 2);
-  Z.tag.aufgaben = [eine(PFLEGE, 25), eine(SPIELEN, 40), ...ids.map(koennen)].map(a => ({ ...a, stand: 0, geholt: false }));
+  Z.tag.aufgaben = [eine(PFLEGE, INHALT.geld.pflege), eine(SPIELEN, INHALT.geld.spielen), ...ids.map(koennen)].map(a => ({ ...a, stand: 0, geholt: false }));
   Z.besuche++; Z.socken = klemm(Z.socken + 1 + Math.floor(Math.random() * 2), 0, 3);
   Speicher.sichern(); return true;
 }
@@ -168,4 +168,4 @@ function insAlbum(id, name) {
   if (Z.album[id]) return false;
   Z.album[id] = Date.now(); HUD.toast('Neu im Album: ' + name, 'album'); HUD.punkte(); Speicher.bald(); return true;
 }
-function momentePruefen() { for (const m of MOMENTE) if (!Z.album[m[0]] && m[3]()) { insAlbum(m[0], m[1]); Z.muenzen += 40; xp(15); } }
+function momentePruefen() { for (const m of MOMENTE) if (!Z.album[m[0]] && m[3]()) { insAlbum(m[0], m[1]); Z.muenzen += 20; xp(15); } }
