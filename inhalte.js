@@ -170,6 +170,8 @@ const INHALT = {
   werte: { hunger: 4.5, durst: 6, sauber: 2.5, energie: 3.5, spass: 4, schlafVoll: 3, schlafOffen: 4, imSchlaf: .4 },
 
   /* ---- KLEIDUNG: teil = haare, oben, unten, hut, brille ---- */
+  // Das hat Fritz am Anfang an. Nur Sachen mit preis: 0 nehmen, null heißt: nichts.
+  startOutfit: { haare: 'f-kurz', bart: 'bart-voll', oben: 'o-shirt', unten: 'u-baggy', schuhe: 's-asics', hut: null, brille: null, guertel: null, uhr: null },
   kleidung: [
     { id: 'f-kurz', teil: 'haare', art: 'kurz', name: 'Kurz mit Pony', farbe: '#2f221d', preis: 0, ab: 1 },
     { id: 'f-locken', teil: 'haare', art: 'locken', name: 'Locken', farbe: '#2f221d', preis: 0, ab: 1 },

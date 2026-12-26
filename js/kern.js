@@ -27,7 +27,7 @@ function neuerStand() {
     muenzen: 60, xp: 0, level: 1,
     vorrat: { pfannkuchen: 2, muesli: 2, apfel: 1 }, medizin: { tee: 1 },
     besitz: INHALT.kleidung.filter(k => !k.preis && !k.medaillen).map(k => k.id).concat('t-standard'),
-    outfit: { haare: 'f-kurz', oben: 'o-hoodie-blau', unten: 'u-baggy', hut: null, brille: null, bart: 'bart-voll', schuhe: 's-asics', guertel: null, uhr: null },
+    outfit: { ...INHALT.startOutfit },
     tapete: {}, album: {}, zaehler: {}, rekord: {}, sterne: {},
     tag: null, besuche: 0, nachricht: 0, kapitel: 0, kapitelBasis: {}, briefGelesen: false,
     zielDa: null, schlafZeit: 0, schlaeft: false, krank: false, beleidigt: 0, socken: 0, hund: null, funde: {}, belohnt: {}, feste: {}, haufen: null,
@@ -44,7 +44,7 @@ function mische(a, b) { // fehlende Felder aus neuen Versionen ergänzen
 const Speicher = {
   laden() {
     for (const k of [SCHLUESSEL, SCHLUESSEL + '-b']) {
-      try { const r = JSON.parse(localStorage.getItem(k)); if (r && r.v === 1 && r.w) { Z = mische(neuerStand(), r); for (const k of INHALT.kleidung) if (!k.preis && !k.medaillen && !Z.besitz.includes(k.id)) Z.besitz.push(k.id); return true; } } catch (e) { speicherGeht = speicherGeht && e instanceof SyntaxError; }
+      try { const r = JSON.parse(localStorage.getItem(k)); if (r && r.v === 1 && r.w) { Z = mische(neuerStand(), r); if (!Z.zaehler.umziehen && Z.outfit.oben === 'o-hoodie-blau') Z.outfit.oben = INHALT.startOutfit.oben; /* altes Startoutfit, nie umgezogen */ for (const k of INHALT.kleidung) if (!k.preis && !k.medaillen && !Z.besitz.includes(k.id)) Z.besitz.push(k.id); return true; } } catch (e) { speicherGeht = speicherGeht && e instanceof SyntaxError; }
     }
     return false;
   },
