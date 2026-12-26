@@ -27,7 +27,7 @@ function neuerStand() {
     muenzen: 60, xp: 0, level: 1,
     vorrat: { pfannkuchen: 2, muesli: 2, apfel: 1 }, medizin: { tee: 1 },
     besitz: INHALT.kleidung.filter(k => !k.preis).map(k => k.id).concat('t-standard'),
-    outfit: { oben: 'o-hoodie-blau', unten: 'u-baggy', hut: null, brille: null },
+    outfit: { haare: 'f-kurz', oben: 'o-hoodie-blau', unten: 'u-baggy', hut: null, brille: null },
     tapete: {}, album: {}, zaehler: {}, rekord: {}, sterne: {},
     tag: null, besuche: 0, nachricht: 0, kapitel: 0, kapitelBasis: {}, briefGelesen: false,
     schlaeft: false, krank: false, beleidigt: 0, socken: 0, hund: null, funde: {}, belohnt: {}, feste: {},
@@ -43,7 +43,7 @@ function mische(a, b) { // fehlende Felder aus neuen Versionen ergänzen
 const Speicher = {
   laden() {
     for (const k of [SCHLUESSEL, SCHLUESSEL + '-b']) {
-      try { const r = JSON.parse(localStorage.getItem(k)); if (r && r.v === 1 && r.w) { Z = mische(neuerStand(), r); return true; } } catch (e) { speicherGeht = speicherGeht && e instanceof SyntaxError; }
+      try { const r = JSON.parse(localStorage.getItem(k)); if (r && r.v === 1 && r.w) { Z = mische(neuerStand(), r); for (const k of INHALT.kleidung) if (!k.preis && !Z.besitz.includes(k.id)) Z.besitz.push(k.id); return true; } } catch (e) { speicherGeht = speicherGeht && e instanceof SyntaxError; }
     }
     return false;
   },

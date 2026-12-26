@@ -11,11 +11,11 @@ const INHALT = {
   kosenamen: ['Schatz', 'Pa'],
   begruessung: 'Hey Schatz, schön dich zu sehen. Ich liebe dich.',
 
-  /* ---- AUSSEHEN DER FIGUR (Platzhalter, bis die Fotos da sind) ---- */
+  /* ---- AUSSEHEN DER FIGUR (nach Fritz' Fotos gezeichnet) ---- */
   aussehen: {
-    haut: '#f4c7a1', hautSchatten: '#e3a57c', haare: '#7a4b2a', haareLicht: '#9a6538',
-    augen: '#4a7fb5', bart: 0,        // bart: 0 = keiner, 1 = Dreitagebart
-    frisur: 'wuschel',                // 'wuschel', 'kurz' oder 'locken'
+    haut: '#f1c29c', hautSchatten: '#d99b73', haare: '#2f221d', haareLicht: '#5f4638',
+    augen: '#7a4a28', bart: 1,        // bart: 0 = keiner, 1 = kurzer Vollbart (auch .5 geht)
+    frisur: 'kurz',                   // Notlösung; die Frisuren stehen unten bei KLEIDUNG (teil: 'haare')
   },
 
   /* ---- TÖNE: Datei im Ordner audio/ und Text in der Sprechblase ---- */
@@ -30,9 +30,8 @@ const INHALT = {
     'schnarchen': '', 'niesen': 'Hatschi!', 'medizin': 'Bäääh!',
     'duschen': '♪ ♫ ♪', 'gewonnen': 'Jaaa!', 'verloren': 'Oh nein!',
     'traktor': 'Brumm, brumm!',
-    // Noch nicht aufgenommen. Datei nach audio/ legen und die zwei Striche davor löschen:
-    // 'kuss': 'Mwah!',
-    // 'geheim': '',
+    'kuss': 'Mwah!',
+    'geheim': '',                     // spielt am Ende der Geschichte beim Brief
   },
   // Was er ab und zu von selbst sagt (die ersten beiden kommen am häufigsten)
   vonSelbst: ['immer-recht', 'froh', 'immer-recht', 'froh', 'vermisst', 'kichern'],
@@ -40,6 +39,26 @@ const INHALT = {
   /* ---- FOTOS: Dateien in fotos/memory/ legen und hier eintragen ----
      Beispiel: { datei: 'fotos/memory/01.jpg', titel: 'Am See', text: 'Sommer in Erbach' },  */
   fotos: [
+    { datei: 'fotos/memory/01.jpg', titel: 'Expedition Zunge', text: 'Du hinten, ich vorne, keiner normal.' },
+    { datei: 'fotos/memory/02.jpg', titel: 'Abendhimmel', text: 'Du, ich und ganz viel Himmel.' },
+    { datei: 'fotos/memory/03.jpg', titel: 'Spiegelbild', text: 'Zwei Zungen, ein Handy.' },
+    { datei: 'fotos/memory/04.jpg', titel: 'Partymodus', text: 'Ich voll da, du kurz weg.' },
+    { datei: 'fotos/memory/05.jpg', titel: 'Pokerface', text: 'Einer von uns nimmt das Spiel ernst.' },
+    { datei: 'fotos/memory/06.jpg', titel: 'Schräges Grinsen', text: 'Kamera schief, Laune gut.' },
+    { datei: 'fotos/memory/07.jpg', titel: 'Wandertag', text: 'Peace vom Berg.' },
+    { datei: 'fotos/memory/08.jpg', titel: 'Denkerlocken', text: 'Ich denke. Vermutlich ans Essen.' },
+    { datei: 'fotos/memory/09.jpg', titel: 'Peace', text: 'Deine Maus war hier.' },
+    { datei: 'fotos/memory/10.jpg', titel: 'Bäääh', text: 'Mein bestes Argument.' },
+    { datei: 'fotos/memory/11.jpg', titel: 'Feingemacht', text: 'Ausnahmsweise mal im Hemd.' },
+    { datei: 'fotos/memory/12.jpg', titel: 'Kussmund', text: 'Für dich, Pa.' },
+    { datei: 'fotos/memory/13.jpg', titel: 'Zungenprofi', text: 'Sehr erwachsen.' },
+    { datei: 'fotos/memory/14.jpg', titel: 'I love Roma', text: 'Falsche Stadt, richtige Frau.' },
+    { datei: 'fotos/memory/15.jpg', titel: 'Am Fluss', text: 'Kopf an Kopf.' },
+    { datei: 'fotos/memory/16.jpg', titel: 'Sydney bei Nacht', text: 'Du und ich am anderen Ende der Welt.' },
+    { datei: 'fotos/memory/17.jpg', titel: 'Vor der Oper', text: 'Schönste Aussicht. Die Oper war auch okay.' },
+    { datei: 'fotos/memory/18.jpg', titel: 'Nach dem Sport', text: 'Komplett fertig, komplett schön.' },
+    { datei: 'fotos/memory/19.jpg', titel: 'Rote Nase', text: 'Keine Ahnung mehr, warum.' },
+    { datei: 'fotos/memory/20.jpg', titel: 'Es geht los', text: 'Rucksack auf, Schatz dabei.' },
   ],
 
   /* ---- NACHRICHT DES TAGES (jeden Tag die nächste) ---- */
@@ -129,28 +148,36 @@ const INHALT = {
     { id: 'vitamine', name: 'Vitamine', preis: 20, gesund: 40, energie: 15, ab: 5, bitter: true },
   ],
 
-  /* ---- KLEIDUNG: teil = oben, unten, hut, brille ---- */
+  /* ---- KLEIDUNG: teil = haare, oben, unten, hut, brille ---- */
   kleidung: [
+    { id: 'f-kurz', teil: 'haare', art: 'kurz', name: 'Kurz mit Pony', farbe: '#2f221d', preis: 0, ab: 1 },
+    { id: 'f-locken', teil: 'haare', art: 'locken', name: 'Locken', farbe: '#2f221d', preis: 0, ab: 1 },
+    { id: 'f-blond', teil: 'haare', art: 'locken', name: 'Locken mit blonden Spitzen', farbe: '#2f221d', farbe2: '#c9a468', preis: 60, ab: 2 },
     { id: 'o-hoodie-blau', teil: 'oben', art: 'hoodie', name: 'Blauer Hoodie', farbe: '#3768d8', preis: 0, ab: 1 },
     { id: 'o-shirt', teil: 'oben', art: 'shirt', name: 'Weißes T-Shirt', farbe: '#f5f3ee', preis: 0, ab: 1 },
+    { id: 'o-shirt-dunkel', teil: 'oben', art: 'shirt', name: 'Dunkelblaues T-Shirt', farbe: '#3d4a60', preis: 40, ab: 2 },
     { id: 'o-pulli-streifen', teil: 'oben', art: 'pulli', name: 'Streifenpulli', farbe: '#e9583c', farbe2: '#ffe3b0', preis: 80, ab: 2 },
     { id: 'o-hemd', teil: 'oben', art: 'hemd', name: 'Weißes Leinenhemd', farbe: '#fbf8f0', preis: 110, ab: 3 },
+    { id: 'o-wander', teil: 'oben', art: 'hoodie', name: 'Wander-Longsleeve', farbe: '#b9c8bd', preis: 90, ab: 4 },
+    { id: 'o-roma', teil: 'oben', art: 'shirt', name: 'I love Roma', farbe: '#f5f3ee', motiv: 'roma', preis: 120, ab: 5 },
     { id: 'o-trikot', teil: 'oben', art: 'trikot', name: 'Radtrikot', farbe: '#28b4c8', farbe2: '#1b2350', preis: 140, ab: 5 },
     { id: 'o-hoodie-gruen', teil: 'oben', art: 'hoodie', name: 'Grüner Hoodie', farbe: '#3f8f5b', preis: 120, ab: 6 },
     { id: 'o-fussball', teil: 'oben', art: 'trikot', name: 'Fußballtrikot', farbe: '#ffffff', farbe2: '#c8302f', nummer: '8', preis: 180, ab: 7 },
     { id: 'o-tank', teil: 'oben', art: 'tank', name: 'Gym-Tanktop', farbe: '#2a2f3d', preis: 150, ab: 9 },
     { id: 'o-pulli-hund', teil: 'oben', art: 'pulli', name: 'Pulli mit Hund', farbe: '#7257c4', farbe2: '#7257c4', motiv: 'hund', preis: 260, ab: 11 },
+    { id: 'o-weste', teil: 'oben', art: 'weste', name: 'Grüne Weste', farbe: '#24594a', preis: 300, ab: 13 },
     { id: 'o-anzug', teil: 'oben', art: 'anzug', name: 'Schicker Anzug', farbe: '#26305e', preis: 420, ab: 16 },
     { id: 'o-herz', teil: 'oben', art: 'pulli', name: 'Pulli „Patricia“', farbe: '#e24a6e', farbe2: '#e24a6e', motiv: 'herz', preis: 500, ab: 20 },
     { id: 'o-gold', teil: 'oben', art: 'hoodie', name: 'Goldener Hoodie', farbe: '#f0b429', preis: 1500, ab: 30 },
     { id: 'u-baggy', teil: 'unten', art: 'baggy', name: 'Baggy-Jeans', farbe: '#5577a8', preis: 0, ab: 1 },
     { id: 'u-jogger', teil: 'unten', art: 'jogger', name: 'Jogginghose', farbe: '#8d929e', preis: 0, ab: 1 },
     { id: 'u-leinen', teil: 'unten', art: 'leinen', name: 'Leinenhose', farbe: '#dcc9a3', preis: 90, ab: 3 },
+    { id: 'u-jorts', teil: 'unten', art: 'jorts', name: 'Baggy-Jorts', farbe: '#a7bfd8', preis: 80, ab: 3 },
     { id: 'u-shorts', teil: 'unten', art: 'shorts', name: 'Sportshorts', farbe: '#1f2c5c', preis: 70, ab: 4 },
     { id: 'u-baggy-schwarz', teil: 'unten', art: 'baggy', name: 'Schwarze Baggy', farbe: '#343844', preis: 130, ab: 6 },
     { id: 'u-karo', teil: 'unten', art: 'jogger', name: 'Schlafanzughose', farbe: '#c65b7c', preis: 110, ab: 8 },
     { id: 'u-anzug', teil: 'unten', art: 'leinen', name: 'Anzughose', farbe: '#26305e', preis: 240, ab: 16 },
-    { id: 'h-breit', teil: 'hut', art: 'breit', name: 'Grauer breiter Hut', farbe: '#9aa0a8', preis: 90, ab: 2 },
+    { id: 'h-breit', teil: 'hut', art: 'breit', name: 'Grauer breiter Hut', farbe: '#8d8a92', band: true, preis: 90, ab: 2 },
     { id: 'h-cap', teil: 'hut', art: 'cap', name: 'Rote Cap', farbe: '#d8453c', preis: 60, ab: 3 },
     { id: 'h-muetze', teil: 'hut', art: 'beanie', name: 'Strickmütze', farbe: '#f0a63a', preis: 80, ab: 5 },
     { id: 'h-stroh', teil: 'hut', art: 'breit', name: 'Strohhut vom Feld', farbe: '#e4c06a', preis: 120, ab: 7 },

@@ -76,6 +76,7 @@ async function hundKommt() {
 /* ---------- Bilder für Waren ---------- */
 function kleidBild(k) {
   if (k.teil === 'hut') return `<svg viewBox="10 -46 280 168">${Kleid.hut(k)}</svg>`;
+  if (k.teil === 'haare') return fritzSVG({ nurKopf: true, outfit: { haare: k.id }, box: '24 0 252 244' });
   if (k.teil === 'brille') return `<svg viewBox="44 84 212 104">${Kleid.brille(k)}</svg>`;
   if (k.teil === 'unten') return `<svg viewBox="82 292 136 100">${Kleid.beine(k)}</svg>`;
   return `<svg viewBox="70 198 160 128"><g transform="translate(110 228) rotate(24)">${Kleid.arm(k, 1)}</g><g transform="translate(190 228) rotate(-24)">${Kleid.arm(k, -1)}</g>${Kleid.rumpf(k, 'b' + (++svgNr))}</svg>`;
@@ -203,8 +204,8 @@ const Geschichte = {
   brief() {
     return new Promise(ok => {
       $('#toasts').innerHTML = ''; const s = $('#szene'); s.innerHTML = `<div class="sb">${szeneBild('sterne')}</div><div class="brief">${sicher(INHALT.brief)}<br><button class="knopf voll">${Ton.hat('geheim') ? 'Fritz anhören' : 'Ich liebe dich auch'}</button></div>`; s.hidden = false; s.onkeydown = null;
-      let gehoert = !Ton.hat('geheim');
-      s.onclick = async e => { const b = e.target.closest('.knopf'); if (!b) return; if (!gehoert) { gehoert = true; Ton.musikPause = true; Ton.sag('geheim', { vorrang: true }).then(d => setTimeout(() => { Ton.musikPause = false; }, d * 1000)); b.textContent = 'Ich liebe dich auch'; return; } s.hidden = true; s.innerHTML = ''; Z.briefGelesen = true; momentePruefen(); Speicher.sichern(); FX.herzen(14); sprich('froh', { vorrang: true }); ok(); };
+      let gehoert = !Ton.hat('geheim'), ab = 0, pause = 0; const spiele = () => { ab = Date.now(); clearTimeout(pause); Ton.start(); Ton.musikPause = true; Ton.sag('geheim', { vorrang: true, immer: true }).then(d => { pause = setTimeout(() => { Ton.musikPause = false; }, d * 1000); }); };
+      s.onclick = async e => { const b = e.target.closest('.knopf'); if (!b || Date.now() - ab < 1200) return; if (!gehoert || b.dataset.nochmal) { gehoert = true; spiele(); if (!b.dataset.nochmal) { b.textContent = 'Ich liebe dich auch'; b.insertAdjacentHTML('beforebegin', '<button class="knopf hell voll" data-nochmal="1" style="margin-bottom:10px">Nochmal hören</button>'); } return; } clearTimeout(pause); Ton.musikPause = false; s.hidden = true; s.innerHTML = ''; Z.briefGelesen = true; momentePruefen(); Speicher.sichern(); FX.herzen(14); sprich('froh', { vorrang: true }); ok(); };
     });
   },
 };

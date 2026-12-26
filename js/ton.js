@@ -26,7 +26,7 @@ const Ton = {
   },
   hat: n => n in INHALT.stimme,
   async sag(n, o = {}) { // spielt eine Aufnahme; o.tempo, o.laut, o.vorrang
-    if (!this.ctx || !Z.opt.stimme || !this.hat(n)) return 0;
+    if (!this.ctx || (!Z.opt.stimme && !o.immer) || !this.hat(n)) return 0;
     if (this.laeuft && !o.vorrang) return 0;
     const b = this.puffer[n] || await this.laden(n); if (!b) return 0;
     if (this.laeuft) { if (!o.vorrang) return 0; this.schweig(); }

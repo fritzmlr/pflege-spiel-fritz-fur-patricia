@@ -1,5 +1,5 @@
 /* Offline-Modus. Nach jeder Änderung am Spiel die VERSION um 1 erhöhen. */
-const VERSION = 2;
+const VERSION = 3;
 const LAGER = 'pet-fritz-' + VERSION;
 const DATEIEN = ['./', 'index.html', 'stil.css', 'inhalte.js', 'manifest.webmanifest', 'schrift/grandstander.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   ...['kern', 'ton', 'fritz', 'bilder', 'oberflaeche', 'raeume', 'spiele', 'start'].map(n => `js/${n}.js`)];
