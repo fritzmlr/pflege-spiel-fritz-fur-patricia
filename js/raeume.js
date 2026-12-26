@@ -15,13 +15,13 @@ const Kochen = {
   },
   los(id) {
     const e = essenVon(id), p = Math.ceil(e.preis / 2); if (Z.muenzen < p) { Ton.fx.schlecht(); return HUD.toast('Dafür fehlen noch ' + (p - Z.muenzen) + ' Münzen'); } muenzen(-p);
-    this.an = true; this.e = e; this.runde = 0; this.treffer = 0; const S3 = ['Schneiden', 'Rühren', 'Braten'];
+    if (this.an) this.stopp(); const lauf = this.lauf = (this.lauf || 0) + 1; this.an = true; this.e = e; this.runde = 0; this.treffer = 0; const S3 = ['Schneiden', 'Rühren', 'Braten'];
     Blatt.auf('Kochen', `<div style="display:grid;gap:16px;justify-items:center;padding:4px 0 10px">${ding(id, 120)}<h3 id="kschritt" style="font-size:24px;font-weight:800"></h3><div class="leiste"><i class="ziel"></i><i class="zeiger"></i></div><p id="khilf" style="min-height:24px"></p><button class="knopf voll" id="ktipp" style="min-height:64px;font-size:22px">Jetzt</button></div>`, { n: 'kochtopf' });
     let t = 0, letzt = performance.now(), z0 = 0, zb = 26, tempo = 1, fest = false;
     const neu = () => { z0 = zufall(14, 60); zb = 25 - this.runde * 4; tempo = .85 + this.runde * .22; $('#kschritt').textContent = `${this.runde + 1}. ${S3[this.runde]}`; $('#khilf').textContent = ''; if (this.runde === this.helf) { tempo *= 1.5; $('#khilf').textContent = 'Fritz hilft. Es geht schneller, aber nicht besser.'; } const q = $('.leiste .ziel'); q.style.left = z0 + '%'; q.style.width = zb + '%'; fest = false; };
     this.helf = Math.floor(Math.random() * 4); neu();
-    const b = now => { if (!this.an || !$('.zeiger')) return; const dt = Math.min(.05, (now - letzt) / 1000); letzt = now; if (!fest) { t += dt * tempo; this.pos = 50 - 50 * Math.cos(t * 2.900); $('.zeiger').style.left = this.pos + '%'; } requestAnimationFrame(b); }; requestAnimationFrame(b);
-    $('#ktipp').onclick = async () => { if (fest) return; fest = true; const ok = this.pos >= z0 - 1.500 && this.pos <= z0 + zb + 1.500; ok ? Ton.fx.gut() : Ton.fx.schlecht(); this.treffer += ok; $('#khilf').textContent = ok ? 'Perfekt' : 'Knapp daneben'; await warte(620); if (!this.an) return; if (++this.runde < 3) neu(); else this.fertig(); };
+    const b = now => { if (!this.an || lauf !== this.lauf) return; if (!$('.zeiger')) return this.stopp(); const dt = Math.min(.05, (now - letzt) / 1000); letzt = now; if (!fest) { t += dt * tempo; this.pos = 50 - 50 * Math.cos(t * 2.900); $('.zeiger').style.left = this.pos + '%'; } requestAnimationFrame(b); }; requestAnimationFrame(b);
+    $('#ktipp').onclick = async () => { if (fest) return; fest = true; const ok = this.pos >= z0 - 1.500 && this.pos <= z0 + zb + 1.500; ok ? Ton.fx.gut() : Ton.fx.schlecht(); this.treffer += ok; $('#khilf').textContent = ok ? 'Perfekt' : 'Knapp daneben'; await warte(620); if (!this.an || lauf !== this.lauf) return; if (!$('#kschritt')) return this.stopp(); if (++this.runde < 3) neu(); else this.fertig(); };
   },
   stopp() { if (!this.an) return; this.an = false; this.gib(1); HUD.toast('Fritz hat fertig gekocht: 1 Portion', 'kueche'); },
   gib(n) { Z.vorrat[this.e.id] = (Z.vorrat[this.e.id] || 0) + n; Speicher.sichern(); },

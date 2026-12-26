@@ -79,7 +79,7 @@ const SYM = {
   stern: S('<path d="M12 1.500L15.300 8.400L22.800 9.300L17.300 14.500L18.700 22L12 18.300L5.300 22L6.700 14.500L1.200 9.300L8.700 8.400Z"/>', 1), pause: S('<path d="M6 4H10V20H6ZM14 4H18V20H14Z"/>', 1), brief: S('<path d="M3 5H21V19H3ZM3 6L12 13L21 6"/>'), lupe: S('<path d="M10.500 17A6.500 6.500 0 1 0 10.500 4A6.500 6.500 0 1 0 10.500 17ZM15.500 15.500L21 21"/>'),
 };
 const ding = (id, g = 56) => `<svg viewBox="0 0 64 64" width="${g}" height="${g}" aria-hidden="true">${DINGE[id] || DINGE.geschenk}</svg>`;
-const dingBild = (id, g) => svgBild(`<svg viewBox="0 0 64 64">${DINGE[id]}</svg>`, g, g);
+const dingBild = (id, g, genau) => svgBild(`<svg viewBox="0 0 64 64">${DINGE[id]}</svg>`, g, g, 'D' + id + g + (genau || ''), genau);
 
 /* ---------- Kulissen (400 x 720, Boden ab y=500) ---------- */
 let mNr = 0;

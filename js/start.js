@@ -6,8 +6,19 @@ const Start = {
     HUD.bauen(); Raum.geh(Z.schlaeft ? 'schlaf' : 'kueche'); Fritz.bauen(); Hund.zeig(); Finger.init(); this.deko(); this.titel(war); this.schleife();
     addEventListener('pagehide', () => Speicher.sichern()); document.addEventListener('visibilitychange', () => { if (document.hidden) { Speicher.sichern(); if (Spiele.an) Spiele.pause(); } else this.zurueck(); });
     document.addEventListener('contextmenu', e => { if (!e.target.closest('textarea,input')) e.preventDefault(); }); document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
-    if ('serviceWorker' in navigator && isSecureContext && !this.rahmen) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && isSecureContext && !this.rahmen) this.neueVersion();
   },
+  // Neue Versionen kommen von selbst an: auf dem Titelbild sofort, sonst beim nächsten Öffnen der App
+  neueVersion() {
+    const sw = navigator.serviceWorker, hatte = !!sw.controller; let geprueft = Date.now(), weg = 0;
+    sw.addEventListener('controllerchange', () => { if (!hatte || this.neu) return; this.neu = true; if (!this.drin && !$('#titel.weg')) this.neuLaden(); });
+    sw.register('sw.js').then(r => document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { weg = Date.now(); return; }
+      if (this.neu && Date.now() - weg > 20000 && $('#spiel').hidden && $('#szene').hidden && !Meldung.offen) return this.neuLaden();
+      if (Date.now() - geprueft > 1800000) { geprueft = Date.now(); r.update().catch(() => {}); }
+    })).catch(() => {});
+  },
+  neuLaden() { Speicher.sichern(); location.reload(); },
   rahmen: (() => { try { return window.top !== window; } catch (e) { return true; } })(),
   app: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
   titel(war) {
@@ -38,7 +49,10 @@ const Start = {
     d.innerHTML = Array.from({ length: 16 }, (_, i) => `<span class="dekof" style="left:${(i * 37) % 100}%;animation-duration:${9 + i % 5 * 2}s;animation-delay:${-i * 1.300}s">${f.deko === 'herzen' ? `<svg width="24" height="22" viewBox="-13 -13 26 22">${HERZ(0, 0, 1, C[1 + i % 3])}</svg>` : f.deko === 'schnee' ? '<svg width="9" height="9"><circle cx="4.5" cy="4.5" r="4" fill="#fff"/></svg>' : `<svg width="12" height="12"><rect width="11" height="7" rx="2" fill="${C[i % 5]}"/></svg>`}</span>`).join('');
   },
   schleife() {
-    let l = performance.now(), sek = 0; const b = n => { const dt = Math.min(.05, (n - l) / 1000); l = n; if (this.drin && $('#spiel').hidden && $('#szene').hidden) { Fritz.bild(dt); Ball.bild(dt); Leben.takt(dt); } requestAnimationFrame(b); }; requestAnimationFrame(b);
+    let l = performance.now(), sek = 0, takt = 0; const b = n => {
+      // Verdeckt ein Blatt den Raum oder schläft Fritz, reicht jedes zweite Bild. Das spart Akku.
+      if ((Blatt.offen() || Z.schlaeft) && !Fritz.schnappt && ++takt % 2) return requestAnimationFrame(b);
+      const dt = Math.min(.05, (n - l) / 1000); l = n; if (this.drin && $('#spiel').hidden && $('#szene').hidden) { Fritz.bild(dt); Ball.bild(dt); Leben.takt(dt); } requestAnimationFrame(b); }; requestAnimationFrame(b);
     let z = Date.now(); setInterval(() => { const t = Date.now(), d = (t - z) / 1000; z = t; if (document.hidden) return; if (d > 0 && d < 5) zeitVergeht(d, false); HUD.neu(); if (HUD.spaeter.length && $('#spiel').hidden && $('#szene').hidden) HUD.spaeter.splice(0).slice(-2).forEach(x => HUD.toast(...x)); if (++sek % 5 === 0) { HUD.punkte(); Speicher.sichern(); if (Z.tag.datum !== heute()) { neuerTag(); this.deko(); HUD.punkte(); } } }, 1000);
   },
 };

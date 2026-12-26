@@ -164,14 +164,15 @@ function fritzSVG(o = {}) {
 }
 /* SVG als Bild für die Minispiele: einmal gerastert, damit es flüssig bleibt */
 const bildSpeicher = {};
-function svgBild(svg, w, h, name) {
-  const key = name || w + 'x' + h + svg; if (bildSpeicher[key]) return bildSpeicher[key];
-  const f = Math.min(3, (devicePixelRatio || 1) * 1.2), c = document.createElement('canvas'), i = new Image(); c.width = Math.ceil(w * f); c.height = Math.ceil(h * f);
+function svgBild(svg, w, h, name, genau) {
+  const f = genau || Math.min(3, (devicePixelRatio || 1) * 1.2), key = name || w + 'x' + h + (genau || '') + svg; if (bildSpeicher[key]) return bildSpeicher[key];
+  const c = document.createElement('canvas'), i = new Image(); c.width = Math.ceil(w * f); c.height = Math.ceil(h * f);
   i.onload = () => { c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); c.fertig = true; };
   i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace(/<svg([^>]*?)>/, (x, t) => `<svg${t.replace(/ (width|height|class|xmlns)="[^"]*"/g, '')} xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}">`));
   return bildSpeicher[key] = c;
 }
-const male = (c, img, x, y, w, h) => { if (img && img.fertig) c.drawImage(img, x, y, w, h); };
+// Auf ganze Bildpunkte gerundet: schärfer und schneller (bei gedrehten Figuren stört es nicht)
+const male = (c, img, x, y, w, h) => { if (img && img.fertig) { const d = c.dicht || 1; c.drawImage(img, Math.round(x * d) / d, Math.round(y * d) / d, w, h); } };
 
 /* ---------- Die lebendige Figur auf der Bühne ---------- */
 const Fritz = {

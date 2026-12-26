@@ -37,6 +37,7 @@ function neuerStand() {
 let Z = neuerStand(), speicherGeht = true;
 function mische(a, b) { // fehlende Felder aus neuen Versionen ergänzen
   for (const k in a) if (b[k] === undefined) b[k] = a[k];
+    else if (k === 'vorrat' || k === 'medizin') continue; // Aufgegessenes kommt beim Laden nicht zurück
     else if (a[k] && typeof a[k] === 'object' && !Array.isArray(a[k]) && b[k] && typeof b[k] === 'object') mische(a[k], b[k]);
   return b;
 }

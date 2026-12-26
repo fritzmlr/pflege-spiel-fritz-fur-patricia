@@ -132,10 +132,17 @@ SPIEL.haufen = {
     if (s >= 8) { g.wackel = .5; Ton.fx.gut(); } if (s === 10) { ereignis('haufenfritz'); Ton.fx.selten(); Ton.sag('gewonnen', { vorrang: true }); Spiele.text('Ein Fritz!', g.w / 2, g.h * .4, '#ffd25e'); g.geld += 20; }
     const n = this.kugel(g, x, y, s); n.r = a.r * 1.05; n.ruhe = .09; n.alt = .5; n.vy = -60; return n;
   },
-  einzeln(g, c, s, x, y, r, a = 0) { const A = this.ARTEN[s]; kreis(c, x, y, r, '#1b2350'); kreis(c, x, y, r - 2, A[1]); c.save(); c.translate(x, y); c.rotate(a); if (s === 10) male(c, g.gross, -r * .86, -r * .98, r * 1.72, r * 1.83); else male(c, dingBild(A[0], 96), -r * .74, -r * .74, r * 1.48, r * 1.48); c.restore(); c.globalAlpha = .5; c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x - r * .42, y - r * .55, r * .22, r * .12, -.7, 0, 7); c.fill(); c.globalAlpha = 1; },
+  einzeln(g, c, s, x, y, r, a = 0) {
+    const A = this.ARTEN[s], innen = s === 10 ? g.gross : dingBild(A[0], 96); let b = c.lager['k' + s];
+    if (!b && innen.fertig) { // Kugel samt Inhalt einmal malen, danach nur noch drehen
+      const R = this.RADIUS[s] * g.k.b, d = c.dicht; b = c.lager['k' + s] = document.createElement('canvas'); b.width = b.height = Math.ceil(R * 2 * d) + 4; const k = b.getContext('2d'); k.setTransform(d, 0, 0, d, b.width / 2, b.width / 2); kreis(k, 0, 0, R, '#1b2350'); kreis(k, 0, 0, R - 2, A[1]); s === 10 ? k.drawImage(innen, -R * .86, -R * .98, R * 1.72, R * 1.83) : k.drawImage(innen, -R * .74, -R * .74, R * 1.48, R * 1.48); b.halb = b.width / 2 / d / R;
+    }
+    if (b) { const q = r * b.halb; c.save(); c.translate(x, y); c.rotate(a); c.drawImage(b, -q, -q, q * 2, q * 2); c.restore(); } else { kreis(c, x, y, r, '#1b2350'); kreis(c, x, y, r - 2, A[1]); }
+    c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(x - r * .42, y - r * .55, r * .22, r * .12, -.7, 0, 7); c.fill();
+  },
   male(g, c) {
-    const k = g.k; c.save(); c.fillStyle = verlauf(c, 0, g.h, '#7f8fe0', '#f3b7cf'); c.fillRect(0, 0, g.w, g.h); c.globalAlpha = .13; for (let i = 0; i < 40; i++) kreis(c, (i % 6) * 76 + (Math.floor(i / 6) % 2) * 38, Math.floor(i / 6) * 130 + 30, 17, '#fff'); c.globalAlpha = 1; wackeln(g, c);
-    kasten(c, k.l - 9, k.o - 8, k.b + 18, k.u - k.o + 18, 20, '#1b2350'); kasten(c, k.l - 5, k.o - 8, k.b + 10, k.u - k.o + 14, 16, '#a5672a'); kasten(c, k.l, k.o - 9, k.b, k.u - k.o + 9, 8, '#fff6df'); c.fillStyle = 'rgba(255,214,130,.35)'; for (let i = 0; i < 5; i++) c.fillRect(k.l + k.b * (.05 + i * .2), k.o - 9, k.b * .1, k.u - k.o + 9);
+    const k = g.k; c.save(); wackeln(g, c); Spiele.grund(g, 'g', c => { c.fillStyle = verlauf(c, 0, g.h, '#7f8fe0', '#f3b7cf'); c.fillRect(-14, -14, g.w + 28, g.h + 28); c.globalAlpha = .13; for (let i = 0; i < 40; i++) kreis(c, (i % 6) * 76 + (Math.floor(i / 6) % 2) * 38, Math.floor(i / 6) * 130 + 30, 17, '#fff'); c.globalAlpha = 1;
+    kasten(c, k.l - 9, k.o - 8, k.b + 18, k.u - k.o + 18, 20, '#1b2350'); kasten(c, k.l - 5, k.o - 8, k.b + 10, k.u - k.o + 14, 16, '#a5672a'); kasten(c, k.l, k.o - 9, k.b, k.u - k.o + 9, 8, '#fff6df'); c.fillStyle = 'rgba(255,214,130,.35)'; for (let i = 0; i < 5; i++) c.fillRect(k.l + k.b * (.05 + i * .2), k.o - 9, k.b * .1, k.u - k.o + 9); });
     if (g.nahe) { c.globalAlpha = .55 + Math.sin(g.t * 9) * .35; c.strokeStyle = '#e24a4e'; c.lineWidth = 4; c.setLineDash([10, 9]); c.beginPath(); c.moveTo(k.l + 4, k.o); c.lineTo(k.r - 4, k.o); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
     const R = this.RADIUS[g.hand] * k.b, hx = klemm(g.fx, k.l + R + 1, k.r - R - 1); if (g.zu <= 0) { c.globalAlpha = .28; c.strokeStyle = '#1b2350'; c.lineWidth = 3; c.setLineDash([4, 10]); c.beginPath(); c.moveTo(hx, k.o); c.lineTo(hx, k.u - 6); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
     for (const b of g.b) this.einzeln(g, c, b.s, b.x, b.y, b.r, b.a); const kp = g.voll > .3 ? g.kopf3 : g.miene ? g.miene[0] : g.kopf; male(c, kp, klemm(hx, 56, g.w - 56) - 52, k.o - R * 2 - 122 + Math.sin(g.t * 3) * 2, 104, 110); if (g.zu <= .16) this.einzeln(g, c, g.hand, hx, k.o - R - 12, R * klemm(1 - g.zu * 5, .2, 1));
