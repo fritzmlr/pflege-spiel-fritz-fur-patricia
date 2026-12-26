@@ -173,11 +173,11 @@ const Album = {
 /* ---------- Geschichte und Karte ---------- */
 const Geschichte = {
   stand(z) { return Math.min(z[1], zahl(z[0]) - (Z.kapitelBasis[z[0]] || 0)); },
-  bereit() { const g = INHALT.geschichte[Z.kapitel]; return !!g && Z.level >= g.ab && g.ziele.every(z => this.stand(z) >= z[1]); },
+  bereit() { const g = INHALT.geschichte[Z.kapitel]; return !!g && Z.level >= g.ab && Z.besuche >= (g.tag || 1) && g.ziele.every(z => this.stand(z) >= z[1]); },
   karte() {
     Blatt.auf('Unsere Geschichte', INHALT.geschichte.map((g, i) => {
       const da = i < Z.kapitel, jetzt = i === Z.kapitel, such = da && !Z.tag.orte[g.id];
-      return `<div class="kapitel ${da || jetzt ? '' : 'zu'}">${da ? `<div class="bild">${szeneBild(g.szene)}</div>` : ''}<div class="txt"><h3>${da || jetzt ? sicher(g.titel) : 'Kapitel ' + (i + 1)}</h3>${da ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="knopf klein" data-a="besuch" data-x="${g.id}">Hingehen</button><button class="knopf klein hell" data-a="nochmal" data-x="${i}">Noch mal ansehen</button>${such ? '' : ''}</div>` : jetzt ? `<div class="ziel">${Z.level >= g.ab ? SYM.haken : '<i></i>'}Level ${g.ab} erreichen</div>${g.ziele.map(z => `<div class="ziel">${this.stand(z) >= z[1] ? SYM.haken : '<i></i>'}${z[2]} (${Math.max(0, this.stand(z))}/${z[1]})</div>`).join('')}<button class="knopf gelb klein" data-a="kapitel" ${this.bereit() ? '' : 'disabled'}>Kapitel ansehen</button>` : '<p style="font-size:15px">Kommt danach.</p>'}</div></div>`;
+      return `<div class="kapitel ${da || jetzt ? '' : 'zu'}">${da ? `<div class="bild">${szeneBild(g.szene)}</div>` : ''}<div class="txt"><h3>${da || jetzt ? sicher(g.titel) : 'Kapitel ' + (i + 1)}</h3>${da ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="knopf klein" data-a="besuch" data-x="${g.id}">Hingehen</button><button class="knopf klein hell" data-a="nochmal" data-x="${i}">Noch mal ansehen</button>${such ? '' : ''}</div>` : jetzt ? `<div class="ziel">${Z.level >= g.ab ? SYM.haken : '<i></i>'}Level ${g.ab} erreichen</div>${g.tag ? `<div class="ziel">${Z.besuche >= g.tag ? SYM.haken : '<i></i>'}An ${g.tag} Tagen bei Fritz sein (${Math.min(Z.besuche, g.tag)}/${g.tag})</div>` : ''}${g.ziele.map(z => `<div class="ziel">${this.stand(z) >= z[1] ? SYM.haken : '<i></i>'}${z[2]} (${Math.max(0, this.stand(z))}/${z[1]})</div>`).join('')}<button class="knopf gelb klein" data-a="kapitel" ${this.bereit() ? '' : 'disabled'}>Kapitel ansehen</button>` : '<p style="font-size:15px">Kommt danach.</p>'}</div></div>`;
     }).join('') + (Z.briefGelesen ? '<button class="knopf gelb voll" data-a="brief">Fritz’ Brief lesen</button>' : ''), { n: 'karte' });
   },
   async spiel(i) {

@@ -208,7 +208,7 @@ const INHALT = {
      szene: Hintergrund (see, berg, radtour, budapest, sterne, feld)
      ab: ab welchem Level · ziele: was Patricia vorher machen soll */
   geschichte: [
-    { id: 'see', titel: 'Der See', ort: 'See in Erbach', szene: 'see', ab: 2,
+    { id: 'see', titel: 'Der See', ort: 'See in Erbach', szene: 'see', ab: 2, tag: 2,
       ziele: [['fuettern', 3, 'Fritz 3x füttern'], ['spiel', 2, '2 Minispiele spielen']],
       zeilen: [
         'Erbach. Der See. Ein ganz normaler Tag, dachte ich.',
@@ -217,7 +217,7 @@ const INHALT = {
         'Da habe ich dich das erste Mal gesehen.',
         'Ich habe natürlich komplett cool reagiert. Glaube ich.',
       ], belohnung: { muenzen: 80 } },
-    { id: 'berg', titel: 'Der Berg', ort: 'Berg in Blaubeuren', szene: 'berg', ab: 5,
+    { id: 'berg', titel: 'Der Berg', ort: 'Berg in Blaubeuren', szene: 'berg', ab: 5, tag: 6,
       ziele: [['waschen', 3, 'Fritz 3x waschen'], ['kraulen', 10, 'Fritz 10x kraulen']],
       zeilen: [
         'Mit der Zeit ist man sich nähergekommen.',
@@ -225,7 +225,7 @@ const INHALT = {
         'Oben ist es still. Man sieht alles. Ich hab meistens dich angeschaut.',
         'Das ist unser Platz, Pa.',
       ], belohnung: { muenzen: 120 } },
-    { id: 'radtour', titel: 'Die Radtour', ort: 'Auf dem Rad', szene: 'radtour', ab: 8,
+    { id: 'radtour', titel: 'Die Radtour', ort: 'Auf dem Rad', szene: 'radtour', ab: 8, tag: 11,
       ziele: [['spiel', 12, '12 Minispiele spielen'], ['schlafen', 3, 'Fritz 3x schlafen legen']],
       zeilen: [
         'Dann war ich weg. Mit dem Fahrrad.',
@@ -233,7 +233,7 @@ const INHALT = {
         'Man hat viel Zeit zum Nachdenken auf so einem Sattel.',
         'Rate mal, an wen ich gedacht habe.',
       ], belohnung: { muenzen: 160, item: 'b-schnell' } },
-    { id: 'budapest', titel: 'Budapest', ort: 'Budapest', szene: 'budapest', ab: 12,
+    { id: 'budapest', titel: 'Budapest', ort: 'Budapest', szene: 'budapest', ab: 12, tag: 17,
       ziele: [['aufgabe', 6, '6 Tagesaufgaben schaffen'], ['fund', 3, '3 Fundstücke finden']],
       zeilen: [
         'Budapest. Beine müde, Brille schnell.',
@@ -241,7 +241,7 @@ const INHALT = {
         'Die Stadt war schön. Hab ich gehört.',
         'Ich hab nur dich gesehen.',
       ], belohnung: { muenzen: 200 } },
-    { id: 'liebe', titel: 'Die drei Worte', ort: 'Unter den Sternen', szene: 'sterne', ab: 16,
+    { id: 'liebe', titel: 'Die drei Worte', ort: 'Unter den Sternen', szene: 'sterne', ab: 16, tag: 23,
       ziele: [['kraulen', 40, 'Fritz 40x kraulen'], ['kochen', 8, '8x zusammen kochen']],
       zeilen: [
         'Irgendwann musste es raus.',
@@ -250,7 +250,7 @@ const INHALT = {
         'Ich liebe dich.',
         'Bester Satz, den ich je rausbekommen habe.',
       ], belohnung: { muenzen: 260, item: 'o-herz' } },
-    { id: 'feld', titel: 'Das Baumwollfeld', ort: 'Baumwollfeld', szene: 'feld', ab: 20,
+    { id: 'feld', titel: 'Das Baumwollfeld', ort: 'Baumwollfeld', szene: 'feld', ab: 20, tag: 30,
       ziele: [['traktor', 8, '8x Traktor fahren'], ['fund', 10, '10 Fundstücke finden']],
       zeilen: [
         'Ein Traktor, ganz viel Baumwolle und ich mittendrin.',

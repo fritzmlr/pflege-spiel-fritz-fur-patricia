@@ -86,7 +86,7 @@ function stimmung() {
 }
 
 /* ---------- Münzen, Erfahrung, Ereignisse ---------- */
-const xpFuer = l => 60 + 30 * (l - 1), MAX_LEVEL = 50;
+const xpFuer = l => 70 + 55 * (l - 1), MAX_LEVEL = 50;
 function muenzen(n) { Z.muenzen = Math.max(0, Z.muenzen + Math.round(n)); Speicher.bald(); HUD.neu(); if (n > 0) HUD.huepf('#muenzen'); }
 function xp(n) {
   if (Z.level >= MAX_LEVEL) return;
