@@ -229,7 +229,7 @@ const INHALT = {
      ab: ab welchem Level · ziele: was Patricia vorher machen soll */
   geschichte: [
     { id: 'see', titel: 'Der See', ort: 'See in Erbach', szene: 'see', ab: 2, tag: 2,
-      ziele: [['fuettern', 3, 'Fritz 3x füttern'], ['spiel', 2, '2 Minispiele spielen']],
+      ziele: [['fuettern', 5, 'Fritz {n}x füttern'], ['kraulen', 10, 'Fritz {n}x kraulen'], ['waschen', 1, 'Fritz blitzsauber waschen'], ['spiel', 8, '{n} Minispiele spielen'], ['rekord:fangen', 20, '{n} Punkte in „Essen fangen“ holen']],
       zeilen: [
         'Erbach. Der See. Ein ganz normaler Tag, dachte ich.',
         'Jannis hatte noch jemanden eingeladen, dazuzustoßen.',
@@ -238,7 +238,7 @@ const INHALT = {
         'Ich habe natürlich komplett cool reagiert. Glaube ich.',
       ], belohnung: { muenzen: 80 } },
     { id: 'berg', titel: 'Der Berg', ort: 'Berg in Blaubeuren', szene: 'berg', ab: 5, tag: 6,
-      ziele: [['waschen', 3, 'Fritz 3x waschen'], ['kraulen', 10, 'Fritz 10x kraulen']],
+      ziele: [['aufgabe', 8, '{n} Tagesaufgaben schaffen'], ['spiel', 25, '{n} Minispiele spielen'], ['sternekueche', 2, '{n}x perfekt kochen'], ['duell', 2, '{n} Duelle gegen Fritz gewinnen'], ['rekord:turm', 15, 'Einen Pfannkuchenturm mit {n} Etagen bauen'], ['medaillen', 4, '{n} Medaillen besitzen']],
       zeilen: [
         'Mit der Zeit ist man sich nähergekommen.',
         'Und dann gibt es da diesen Berg in Blaubeuren.',
@@ -246,7 +246,7 @@ const INHALT = {
         'Das ist unser Platz, Pa.',
       ], belohnung: { muenzen: 120 } },
     { id: 'radtour', titel: 'Die Radtour', ort: 'Auf dem Rad', szene: 'radtour', ab: 8, tag: 11,
-      ziele: [['spiel', 12, '12 Minispiele spielen'], ['schlafen', 3, 'Fritz 3x schlafen legen']],
+      ziele: [['ausgeschlafen', 3, 'Fritz {n}x ausschlafen lassen'], ['ballen', 15, '{n} Baumwollballen pressen'], ['fund', 6, '{n} Fundstücke suchen'], ['duell', 3, '{n} Duelle gegen Fritz gewinnen'], ['rekord:springen', 200, 'In „Höher springen“ {n} m hoch kommen'], ['medaillen', 8, '{n} Medaillen besitzen']],
       zeilen: [
         'Dann war ich weg. Mit dem Fahrrad.',
         'Viele Kilometer, viel Gegenwind, sehr viele Nudeln.',
@@ -254,7 +254,7 @@ const INHALT = {
         'Rate mal, an wen ich gedacht habe.',
       ], belohnung: { muenzen: 160, item: 'b-schnell' } },
     { id: 'budapest', titel: 'Budapest', ort: 'Budapest', szene: 'budapest', ab: 12, tag: 17,
-      ziele: [['aufgabe', 6, '6 Tagesaufgaben schaffen'], ['fund', 3, '3 Fundstücke finden']],
+      ziele: [['aufgabe', 15, '{n} Tagesaufgaben schaffen'], ['fund', 12, '{n} Fundstücke suchen'], ['lied', 5, '{n}x ein Lied mit mindestens 2 Sternen spielen'], ['rekord:rad', 250, 'In der Radtour {n} km schaffen'], ['rekord:haufen', 1000, '{n} Punkte im Naschhaufen holen'], ['medaillen', 12, '{n} Medaillen besitzen']],
       zeilen: [
         'Budapest. Beine müde, Brille schnell.',
         'Und da warst du. Das erste Mal wieder, nach der ganzen Tour.',
@@ -262,7 +262,7 @@ const INHALT = {
         'Ich hab nur dich gesehen.',
       ], belohnung: { muenzen: 200 } },
     { id: 'liebe', titel: 'Die drei Worte', ort: 'Unter den Sternen', szene: 'sterne', ab: 16, tag: 23,
-      ziele: [['kraulen', 40, 'Fritz 40x kraulen'], ['kochen', 8, '8x zusammen kochen']],
+      ziele: [['kraulen', 100, 'Fritz {n}x kraulen'], ['sternekueche', 8, '{n}x perfekt kochen'], ['duell', 4, '{n} Duelle gegen Fritz gewinnen'], ['sterne', 6, '{n} Sterne am Klavier sammeln'], ['rekord:elfmeter', 14, '{n} Punkte beim Elfmeter holen'], ['medaillen', 16, '{n} Medaillen besitzen']],
       zeilen: [
         'Irgendwann musste es raus.',
         'Ich, der sonst immer einen dummen Spruch hat, hatte auf einmal keinen.',
@@ -271,7 +271,7 @@ const INHALT = {
         'Bester Satz, den ich je rausbekommen habe.',
       ], belohnung: { muenzen: 260, item: 'o-herz' } },
     { id: 'feld', titel: 'Das Baumwollfeld', ort: 'Baumwollfeld', szene: 'feld', ab: 20, tag: 30,
-      ziele: [['traktor', 8, '8x Traktor fahren'], ['fund', 10, '10 Fundstücke finden']],
+      ziele: [['aufgabe', 20, '{n} Tagesaufgaben schaffen'], ['traktor', 15, '{n}x Traktor fahren'], ['ballen', 50, '{n} Baumwollballen pressen'], ['rekord:traktor', 1000, '{n} Punkte auf dem Baumwollfeld holen'], ['sammlung', 12, '{n} verschiedene Fundstücke besitzen'], ['medaillen', 20, '{n} Medaillen besitzen']],
       zeilen: [
         'Ein Traktor, ganz viel Baumwolle und ich mittendrin.',
         'Egal wo ich gerade rumfahre: Ich denke an dich.',

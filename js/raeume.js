@@ -26,7 +26,7 @@ const Kochen = {
   stopp() { if (!this.an) return; this.an = false; this.gib(1); HUD.toast('Fritz hat fertig gekocht: 1 Portion', 'kueche'); },
   gib(n) { Z.vorrat[this.e.id] = (Z.vorrat[this.e.id] || 0) + n; Speicher.sichern(); },
   async fertig() {
-    this.an = false; const n = this.treffer, e = this.e; ereignis('kochen'); xp(8 + n * 6); plus('spass', 5);
+    this.an = false; const n = this.treffer, e = this.e; ereignis('kochen'); if (n === 3) ereignis('sternekueche'); xp(8 + n * 6); plus('spass', 5);
     if (n) { this.gib(n); Ton.fx.gut(); } else { ereignis('angebrannt'); Ton.sag('verloren', { vorrang: true }); }
     await Meldung.zeig({ bild: ding(n ? e.id : 'angebrannt', 110), titel: n === 3 ? 'Sterneküche' : n ? 'Kann man essen' : 'Angebrannt', text: n ? `${n} ${n === 1 ? 'Portion' : 'Portionen'} ${sicher(e.name)}.` : sicher(wahl(INHALT.sprueche.angebrannt)), knoepfe: [['ok', 'Fertig']] }); Blatt.zu();
   },
@@ -88,11 +88,11 @@ const Raum = {
     if (Math.random() < .3) Ton.fx.wasser(); for (let i = 0; i < 2; i++) FX.flieg('<svg width="6" height="16"><rect width="5" height="15" rx="2.5" fill="#6fc6f2"/></svg>', x + zufall(-24, 24), y + 30, { dx: 0, dy: 110, ms: 420, s: 1 });
     const vor = this.schaum.length; this.schaum = this.schaum.filter(s => { if (Math.abs(s.x - x) < 58 && s.y > y - 20) { s.e.animate([{}, { transform: 'translateY(130px) scale(.2)', opacity: 0 }], { duration: 380 }).onfinish = () => s.e.remove(); this.spuel++; return false; } return true; });
     if (vor !== this.schaum.length && !this.singt) { this.singt = true; sprich('duschen').then(d => setTimeout(() => { this.singt = false; }, Math.max(4000, d * 1000 + 2500))); }
-    if (vor && !this.schaum.length && this.spuel >= 7) { this.spuel = 0; const war = Z.w.sauber; plus('sauber', 100); FX.zahl('Blitzsauber'); FX.herzen(5); ereignis('waschen'); xp(war < 90 ? 22 : 6); plus('spass', 4); Fritz.jubel(); Ton.fx.gut(); HUD.neu(); levelFeiern(); }
+    if (vor && !this.schaum.length && this.spuel >= 7) { this.spuel = 0; const war = Z.w.sauber; plus('sauber', 100); FX.zahl('Blitzsauber'); FX.herzen(5); if (war < 88) ereignis('waschen'); xp(war < 88 ? 22 : 6); plus('spass', 4); Fritz.jubel(); Ton.fx.gut(); HUD.neu(); levelFeiern(); }
   },
   /* ----- Schlafzimmer ----- */
-  licht() { Ton.fx.schalter(); if (Z.schlaeft) return this.wecken(); Z.schlaeft = true; Z.schlafStart = Z.w.energie; this.wach = false; $('#app').classList.add('schlaf'); this.schale(); this.bait = null; Fritz.kurz = null; Ton.sag('gaehnen', { vorrang: true }).then(d => setTimeout(() => { if (Z.schlaeft) sprich('gute-nacht', { vorrang: true }); }, d * 1000 + 200)); this.schnarch = performance.now() + 9000; ereignis('schlafen'); Speicher.sichern(); },
-  wecken(still) { const g = Z.w.energie - (Z.schlafStart || 0); Z.schlaeft = false; Ton.schweig(); $('#app').classList.remove('schlaf'); if (g > 15) xp(20); if (!still) { this.schale(); Z.w.energie < 40 ? (Fritz.zeig('muede', 2500), sprich('gaehnen', { vorrang: true })) : (Fritz.jubel(900), (Unterwegs.traum(), 0) || sprich('guten-morgen', { vorrang: true })); levelFeiern(); } Speicher.sichern(); },
+  licht() { Ton.fx.schalter(); if (Z.schlaeft) return this.wecken(); Z.schlaeft = true; Z.schlafStart = Z.w.energie; Z.schlafZeit = Date.now(); this.wach = false; $('#app').classList.add('schlaf'); this.schale(); this.bait = null; Fritz.kurz = null; Ton.sag('gaehnen', { vorrang: true }).then(d => setTimeout(() => { if (Z.schlaeft) sprich('gute-nacht', { vorrang: true }); }, d * 1000 + 200)); this.schnarch = performance.now() + 9000; ereignis('schlafen'); Speicher.sichern(); },
+  wecken(still) { const g = Z.w.energie - (Z.schlafStart || 0); Z.schlaeft = false; Ton.schweig(); $('#app').classList.remove('schlaf'); if (g > 15 || Date.now() - (Z.schlafZeit || Date.now()) > 144e5) { xp(20); ereignis('ausgeschlafen'); } if (!still) { this.schale(); Z.w.energie < 40 ? (Fritz.zeig('muede', 2500), sprich('gaehnen', { vorrang: true })) : (Fritz.jubel(900), (Unterwegs.traum(), 0) || sprich('guten-morgen', { vorrang: true })); levelFeiern(); } Speicher.sichern(); },
   /* ----- Orte ----- */
   async suchen() {
     const o = this.id.slice(4); if (Z.tag.orte[o]) return; Z.tag.orte[o] = 1; this.schale(); Ton.fx.wusch(); Fritz.zeig('staunen', 1500);
@@ -111,7 +111,7 @@ AKTION.spielZu = x => { Ton.fx.schlecht(); HUD.toast(`${INHALT.spiele[x].name} g
 const Ball = {
   bauen() { this.weg(); const a = $('#app'); this.b = el(`<button id="ballb" aria-label="Ball">${ding('ball', 64)}</button>`); $('#dinge').append(this.b); this.x = a.clientWidth * .82; this.y = a.clientHeight - 270; this.vx = this.vy = 0; this.serie = 0; this.b.onpointerdown = e => { e.stopPropagation(); Ton.start(); this.kick(e); }; },
   weg() { if (this.b) this.b.remove(); this.b = null; },
-  kick(e) { const r = this.b.getBoundingClientRect(); this.vy = -zufall(560, 680); this.vx = (r.left + 32 - e.clientX) * 7 + zufall(-60, 60); this.serie++; Ton.fx.kick(); ereignis('ball'); plus('spass', .7); if (this.serie > 1) FX.zahl(this.serie, r.left + 32, r.top); if (this.serie > (Z.rekord.ball || 0)) Z.rekord.ball = this.serie; if (this.serie % 10 === 0) { muenzen(8); xp(6); Fritz.jubel(900); } HUD.neu(); },
+  kick(e) { const r = this.b.getBoundingClientRect(); this.vy = -zufall(560, 680); this.vx = (r.left + 32 - e.clientX) * 7 + zufall(-60, 60); this.serie++; Ton.fx.kick(); ereignis('ball'); plus('spass', .7); if (this.serie > 1) FX.zahl(this.serie, r.left + 32, r.top); if (this.serie > (Z.rekord.ball || 0)) Z.rekord.ball = this.serie; inEinerRunde('ball', this.serie); if (this.serie % 10 === 0) { muenzen(8); xp(6); Fritz.jubel(900); } HUD.neu(); },
   bild(dt) {
     if (!this.b) return; const a = $('#app'), w = a.clientWidth, bod = a.clientHeight - 262; this.vy += 1150 * dt; this.x += this.vx * dt; this.y += this.vy * dt;
     if (this.x < 0) { this.x = 0; this.vx = Math.abs(this.vx) * .8; } if (this.x > w - 64) { this.x = w - 64; this.vx = -Math.abs(this.vx) * .8; }

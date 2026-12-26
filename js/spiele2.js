@@ -33,7 +33,7 @@ const Duell = {
   heute() {
     if (Z.tag.duell) return Z.tag.duell;
     const l = Object.keys(INHALT.spiele).filter(id => INHALT.spiele[id].ab <= Z.level && !['memory', 'haufen'].includes(id) && id !== Z.duellZuletzt), id = wahl(l), b = MEDAILLEN.ziele[id][0], r = Z.rekord[id] || 0;
-    let ziel = Math.round(Math.max(b * .5, r * zufall(.6, .85))); if (id === 'klavier') ziel = Math.min(90, ziel);
+    let ziel = Math.round(Math.max(b * .7, r * zufall(.75, .97))); if (id === 'klavier') ziel = Math.min(90, ziel);
     Z.duellZuletzt = id; return Z.tag.duell = { id, ziel, text: Math.floor(Math.random() * INHALT.duell.length), geschafft: false };
   },
   punkte(d = this.heute()) { return d.ziel + (SPIEL[d.id].einheit || ''); },

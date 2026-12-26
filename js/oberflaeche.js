@@ -21,7 +21,7 @@ const HUD = {
     if (!$('#k-karte') || !Z.tag) return;
     const auf = Z.tag.aufgaben.some(a => a.stand >= a.n && !a.geholt) || !Z.tag.geschenk;
     $('#k-aufgabe').classList.toggle('punkt', auf); $('#k-aufgabe').classList.toggle('wackel', !Z.tag.geschenk);
-    $('#k-karte').classList.toggle('punkt', Geschichte.bereit()); $('#k-album').classList.toggle('punkt', Object.keys(Z.album).some(k => !(Z.gesehen || {})[k]));
+    Geschichte.melden(); $('#k-karte').classList.toggle('punkt', Geschichte.bereit()); $('#k-album').classList.toggle('punkt', Object.keys(Z.album).some(k => !(Z.gesehen || {})[k]));
     for (const [r, w, g] of [['kueche', 'hunger', 32], ['bad', 'sauber', 30], ['schlaf', 'energie', 25], ['spiel', 'spass', 26]]) $(`.nav[data-x=${r}]`).classList.toggle('punkt', Z.w[w] < g);
     $('.nav[data-x=apotheke]').classList.toggle('punkt', Z.krank);
   },
@@ -136,11 +136,11 @@ const Aufgaben = {
     const t = Z.tag, alle = t.aufgaben.every(a => a.geholt);
     Blatt.auf('Heute', `<div class="zeile ${t.geschenk ? 'fertig' : ''}">${ding(t.geschenk ? 'f-postkarte' : 'geschenk', 44)}<div><b>${t.geschenk ? 'Nachricht von Fritz' : 'Ein Geschenk von Fritz'}</b><p>${t.geschenk ? sicher(t.nachricht || '') : 'Jeden Tag ein neues.'}</p></div>${t.geschenk ? '' : '<button class="knopf gelb klein" data-a="geschenk">Auf</button>'}</div>
       ${Duell.zeile()}<h3 class="zwi">Aufgaben</h3>${t.aufgaben.map((a, i) => `<div class="zeile ${a.geholt ? 'fertig' : ''}"><div><b>${a.text}</b><div class="balken"><i style="width:${a.stand / a.n * 100}%"></i></div></div>${a.geholt ? `<span style="width:26px;color:var(--gruen)">${SYM.haken}</span>` : a.stand >= a.n ? `<button class="knopf gelb klein" data-a="lohn" data-x="${i}">+${a.lohn}</button>` : `<span>${a.stand}/${a.n}</span>`}</div>`).join('')}
-      <div class="zeile ${t.bonus ? 'fertig' : ''}">${ding('gold', 44)}<div><b>Alle drei geschafft</b><p>50 Münzen und etwas zu essen</p></div>${t.bonus ? `<span style="width:26px;color:var(--gruen)">${SYM.haken}</span>` : `<button class="knopf gelb klein" data-a="bonus" ${alle ? '' : 'disabled'}>Holen</button>`}</div>
+      <div class="zeile ${t.bonus ? 'fertig' : ''}">${ding('gold', 44)}<div><b>Alle geschafft</b><p>80 Münzen und etwas zu essen</p></div>${t.bonus ? `<span style="width:26px;color:var(--gruen)">${SYM.haken}</span>` : `<button class="knopf gelb klein" data-a="bonus" ${alle ? '' : 'disabled'}>Holen</button>`}</div>
       <p style="text-align:center;padding:8px 10px 0;font-size:15px">Du warst schon an ${Z.besuche} ${Z.besuche === 1 ? 'Tag' : 'Tagen'} hier.${(m => m ? ` Bei ${m} gibt es ${MEILEN[m]} Münzen extra.` : '')(Object.keys(MEILEN).find(m => m > Z.besuche))}</p>`, { n: 'aufgaben', geld: 1 });
   },
-  lohn(i) { const a = Z.tag.aufgaben[i]; if (a.geholt || a.stand < a.n) return; a.geholt = true; muenzen(a.lohn); xp(25); Ton.fx.muenze(); ereignis('aufgabe'); this.zeig(); },
-  bonus() { if (Z.tag.bonus || !Z.tag.aufgaben.every(a => a.geholt)) return; Z.tag.bonus = true; const e = wahl(INHALT.essen.filter(x => x.ab <= Z.level && x.id !== 'gold')); Z.vorrat[e.id] = (Z.vorrat[e.id] || 0) + 1; muenzen(50); xp(30); Ton.fx.gut(); HUD.toast('In der Küche: ' + e.name, 'hunger'); this.zeig(); },
+  lohn(i) { const a = Z.tag.aufgaben[i]; if (a.geholt || a.stand < a.n) return; a.geholt = true; muenzen(a.lohn); xp(Math.max(30, a.lohn * 1.2)); Ton.fx.muenze(); ereignis('aufgabe'); this.zeig(); },
+  bonus() { if (Z.tag.bonus || !Z.tag.aufgaben.every(a => a.geholt)) return; Z.tag.bonus = true; const e = wahl(INHALT.essen.filter(x => x.ab <= Z.level && x.id !== 'gold')); Z.vorrat[e.id] = (Z.vorrat[e.id] || 0) + 1; muenzen(80); xp(60); Ton.fx.gut(); HUD.toast('In der Küche: ' + e.name, 'hunger'); this.zeig(); },
   async geschenk() {
     if (Z.tag.geschenk) return; Z.tag.geschenk = true; const n = INHALT.nachrichten[Z.nachricht++ % INHALT.nachrichten.length]; Z.tag.nachricht = n;
     const extra = MEILEN[Z.besuche] || 0, geld = 25 + Math.min(Z.besuche, 25) + extra, e = wahl(INHALT.essen.filter(x => x.ab <= Z.level && x.id !== 'gold')); Z.vorrat[e.id] = (Z.vorrat[e.id] || 0) + 1; muenzen(geld); xp(20); Ton.fx.gut(); FX.konfetti(30); HUD.punkte(); Speicher.sichern();
@@ -178,12 +178,23 @@ const Album = {
 
 /* ---------- Geschichte und Karte ---------- */
 const Geschichte = {
-  stand(z) { return Math.min(z[1], zahl(z[0]) - (Z.kapitelBasis[z[0]] || 0)); },
-  bereit() { const g = INHALT.geschichte[Z.kapitel]; return !!g && Z.level >= g.ab && Z.besuche >= (g.tag || 1) && g.ziele.every(z => this.stand(z) >= z[1]); },
+  // Ziel-Arten: 'rekord:spiel', 'medaillen', 'sterne', 'sammlung' zählen insgesamt, alles andere ab Beginn des Kapitels
+  wert(z) { const [a, id] = z[0].split(':'); return a === 'rekord' ? Math.floor(Z.rekord[id] || 0) : a === 'medaillen' ? MEDAILLEN.summe() : a === 'sterne' ? Object.values(Z.sterne).reduce((s, x) => s + x, 0) : a === 'sammlung' ? Object.keys(Z.funde).length : zahl(z[0]) - (Z.kapitelBasis[z[0]] || 0); },
+  // Hängt sie fünf Tage länger als geplant, werden die schwersten Ziele leichter
+  milde() { const g = INHALT.geschichte[Z.kapitel]; return !!g && Z.besuche >= (g.tag || 1) + 5; },
+  soll(z) { return this.milde() && /^(rekord:|medaillen|sterne|sammlung)/.test(z[0]) ? Math.ceil(z[1] * .6) : z[1]; },
+  stand(z) { return klemm(this.wert(z), 0, this.soll(z)); },
+  melden() { // geschaffte Ziele einmal feiern
+    const g = INHALT.geschichte[Z.kapitel]; if (!g) return; const da = g.ziele.map((z, i) => i).filter(i => this.stand(g.ziele[i]) >= this.soll(g.ziele[i]));
+    if (!Z.zielDa || Z.zielDa.k !== Z.kapitel) { Z.zielDa = { k: Z.kapitel, l: da }; return; }
+    for (const i of da) if (!Z.zielDa.l.includes(i)) { Z.zielDa.l.push(i); Z.muenzen += 25; HUD.toast(`Ziel geschafft: ${this.text(g.ziele[i])}, plus 25 Münzen`, 'karte'); }
+  },
+  text(z) { return z[2].replace('{n}', this.soll(z)); },
+  bereit() { const g = INHALT.geschichte[Z.kapitel]; return !!g && Z.level >= g.ab && Z.besuche >= (g.tag || 1) && g.ziele.every(z => this.stand(z) >= this.soll(z)); },
   karte() {
     Blatt.auf('Unsere Geschichte', INHALT.geschichte.map((g, i) => {
       const da = i < Z.kapitel, jetzt = i === Z.kapitel, such = da && !Z.tag.orte[g.id];
-      return `<div class="kapitel ${da || jetzt ? '' : 'zu'}">${da ? `<div class="bild">${szeneBild(g.szene)}</div>` : ''}<div class="txt"><h3>${da || jetzt ? sicher(g.titel) : 'Kapitel ' + (i + 1)}</h3>${da ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="knopf klein" data-a="besuch" data-x="${g.id}">Hingehen</button><button class="knopf klein hell" data-a="nochmal" data-x="${i}">Noch mal ansehen</button>${such ? '' : ''}</div>` : jetzt ? `<div class="ziel">${Z.level >= g.ab ? SYM.haken : '<i></i>'}Level ${g.ab} erreichen</div>${g.tag ? `<div class="ziel">${Z.besuche >= g.tag ? SYM.haken : '<i></i>'}An ${g.tag} Tagen bei Fritz sein (${Math.min(Z.besuche, g.tag)}/${g.tag})</div>` : ''}${g.ziele.map(z => `<div class="ziel">${this.stand(z) >= z[1] ? SYM.haken : '<i></i>'}${z[2]} (${Math.max(0, this.stand(z))}/${z[1]})</div>`).join('')}<button class="knopf gelb klein" data-a="kapitel" ${this.bereit() ? '' : 'disabled'}>Kapitel ansehen</button>` : '<p style="font-size:15px">Kommt danach.</p>'}</div></div>`;
+      return `<div class="kapitel ${da || jetzt ? '' : 'zu'}">${da ? `<div class="bild">${szeneBild(g.szene)}</div>` : ''}<div class="txt"><h3>${da || jetzt ? sicher(g.titel) : 'Kapitel ' + (i + 1)}</h3>${da ? `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="knopf klein" data-a="besuch" data-x="${g.id}">Hingehen</button><button class="knopf klein hell" data-a="nochmal" data-x="${i}">Noch mal ansehen</button>${such ? '' : ''}</div>` : jetzt ? `<div class="ziel">${Z.level >= g.ab ? SYM.haken : '<i></i>'}Level ${g.ab} erreichen</div>${g.tag ? `<div class="ziel">${Z.besuche >= g.tag ? SYM.haken : '<i></i>'}An ${g.tag} Tagen bei Fritz sein (${Math.min(Z.besuche, g.tag)}/${g.tag})</div>` : ''}${g.ziele.map(z => `<div class="ziel">${this.stand(z) >= this.soll(z) ? SYM.haken : '<i></i>'}<span>${this.text(z)} (${this.stand(z)}/${this.soll(z)})</span></div>`).join('')}${this.milde() ? '<p style="font-size:15px">Fritz drückt ein Auge zu: Die schweren Ziele sind jetzt leichter.</p>' : ''}<button class="knopf gelb klein" data-a="kapitel" ${this.bereit() ? '' : 'disabled'}>Kapitel ansehen</button>` : '<p style="font-size:15px">Kommt danach.</p>'}</div></div>`;
     }).join('') + (Z.briefGelesen ? '<button class="knopf gelb voll" data-a="brief">Fritz’ Brief lesen</button>' : ''), { n: 'karte' });
   },
   async spiel(i) {
