@@ -1,7 +1,7 @@
 /* Offline-Modus. Nach jeder Änderung am Spiel die VERSION um 1 erhöhen. */
-const VERSION = 10;
+const VERSION = 11;
 const LAGER = 'pet-fritz-' + VERSION;
-const DATEIEN = ['./', 'index.html', 'stil.css', 'inhalte.js', 'manifest.webmanifest', 'schrift/grandstander.woff2', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+const DATEIEN = ['./', 'index.html', 'stil.css', 'inhalte.js', 'manifest.webmanifest', 'schrift/grandstander.woff2', 'icons/fritz-180.png', 'icons/fritz-192.png', 'icons/fritz-512.png',
   ...['kern', 'ton', 'fritz', 'bilder', 'oberflaeche', 'raeume', 'spiele', 'spiele2', 'start'].map(n => `js/${n}.js`)];
 importScripts('inhalte.js?v=' + VERSION);
 const EXTRA = [...Object.keys(INHALT.stimme).map(n => `audio/${n}.mp3`), ...INHALT.fotos.map(f => f.datei)];
