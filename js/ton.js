@@ -74,6 +74,7 @@ const Ton = {
     schlecht() { [330, 262].forEach((f, i) => Ton.ton(f, .22, { in: i * .13, art: 'triangle', laut: .18 })); },
     level() { [523, 659, 784, 1047, 1319].forEach((f, i) => Ton.ton(f, .32, { in: i * .1, art: 'triangle', laut: .2 })); },
     schalter() { Ton.rauschen(.03, { f: 2600, laut: .5 }); Ton.ton(180, .05, { laut: .25 }); },
+    schluck(i = 0) { Ton.ton(260 + i * 60, .1, { laut: .16 }); },
     wasser() { Ton.rauschen(.35, { f: 3200, q: .6, laut: .12 }); },
     kick() { Ton.ton(160, .14, { nach: 50, laut: .5 }); Ton.rauschen(.05, { f: 800, laut: .4 }); },
     karte() { Ton.rauschen(.05, { f: 3000, laut: .25 }); Ton.ton(420, .05, { laut: .12 }); },

@@ -133,7 +133,7 @@ function mundBild(art, offen = 0, id = 0) {
   }[art] || '';
 }
 const MIMIK = { // Mund, Lid (0 offen .. 1 zu), Unterlid, Brauen [Höhe, Drehung], Wangen
-  gluecklich: ['lach', 0, .1, [0, 0], .75], froh: ['froh', .04, 0, [0, 0], .6], hungrig: ['klein', .05, 0, [-4, -13], .35], muede: ['klein', .52, .05, [3, -7], .3],
+  gluecklich: ['lach', 0, .1, [0, 0], .75], froh: ['froh', .04, 0, [0, 0], .6], hungrig: ['klein', .05, 0, [-4, -13], .35], durstig: ['klein', .2, .05, [-2, -12], .5], muede: ['klein', .52, .05, [3, -7], .3],
   dreckig: ['klein', .12, 0, [0, 6], .4], krank: ['krank', .42, .12, [-2, -14], .9], beleidigt: ['schmoll', .3, 0, [8, 17], .8], traurig: ['traurig', .16, 0, [-3, -15], .35],
   schlaeft: ['schlaf', 1, 0, [4, -3], .6], kraulen: ['froh', 1, .3, [-6, 0], 1], staunen: ['o', 0, 0, [-8, 0], .5], essen: ['kau', .2, .2, [-2, 0], .8], eklig: ['baeh', .5, .3, [6, 14], .4],
   frech: ['zunge', .22, .2, [-3, 9], .7],
@@ -222,7 +222,7 @@ const Fritz = {
     this.t_.koerper.setAttribute('transform', `translate(${(150 + zitter).toFixed(2)} ${(384 - this.huepf).toFixed(2)}) scale(${(1 + q).toFixed(4)} ${(1 - q).toFixed(4)}) translate(-150 -384)`);
     const kopfW = this.dreh + Math.sin(t * ruhig * .5) * (m === 'gluecklich' ? 2 : 1) + (m === 'muede' ? 5 + Math.sin(t * .9) * 4 : m === 'schlaeft' ? 9 : m === 'beleidigt' ? -6 : 0) + this.blick[0] * .35;
     this.t_.kopf.setAttribute('transform', `rotate(${kopfW.toFixed(2)} 150 214) translate(0 ${(Math.sin(t * ruhig - .6) * 1.6 + this.blick[1] * .3).toFixed(2)})`);
-    const z = this.armZiel && this.armBis > performance.now() ? this.armZiel : { beleidigt: [-34, 34], hungrig: [-26, 26], krank: [6, -6], gluecklich: [17 + Math.sin(t * 2.8) * 4, -17 - Math.sin(t * 2.8) * 4], traurig: [4, -4] }[m] || [13, -13];
+    const z = this.armZiel && this.armBis > performance.now() ? this.armZiel : { beleidigt: [-34, 34], hungrig: [-26, 26], durstig: [-22, 22], krank: [6, -6], gluecklich: [17 + Math.sin(t * 2.8) * 4, -17 - Math.sin(t * 2.8) * 4], traurig: [4, -4] }[m] || [13, -13];
     this.arme = this.arme.map((x, i) => lerp(x, z[i], .16));
     this.t_.l.setAttribute('transform', `translate(110 228) rotate(${this.arme[0].toFixed(1)})`); this.t_.r.setAttribute('transform', `translate(190 228) rotate(${this.arme[1].toFixed(1)})`);
   },

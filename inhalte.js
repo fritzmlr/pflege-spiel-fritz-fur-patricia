@@ -108,6 +108,8 @@ const INHALT = {
   /* ---- SPRÜCHE NACH STIMMUNG (nur Text) ---- */
   sprueche: {
     hungrig: ['Mein Bauch redet mit dir.', 'Pfannkuchen wären jetzt was.', 'Nur ein kleines Müsli?'],
+    durstig: ['Mein Mund ist Wüste.', 'Hast du was zu trinken?', 'Ein Schluck. Oder zehn.'],
+    voll: ['Ich gluckere schon.', 'Danke, bin voll getankt.'],
     muede: ['Nur kurz die Augen zumachen …', 'Machst du das Licht aus?'],
     dreckig: ['Ich rieche nach Abenteuer.', 'Duschen? Hab ich doch letzte Woche.'],
     krank: ['Männergrippe. Ganz schlimm.', 'Ich brauch Tee. Und dich.'],
@@ -131,17 +133,16 @@ const INHALT = {
     { id: 'pfannkuchen', name: 'Pfannkuchen', preis: 17, satt: 28, spass: 8, ab: 1, liebling: true },
     { id: 'muesli', name: 'Schokomüsli', preis: 8, satt: 18, spass: 4, ab: 1, liebling: true },
     { id: 'lyoner', name: 'Lyonerbrot', preis: 10, satt: 20, spass: 4, ab: 1, liebling: true },
-    { id: 'apfel', name: 'Apfel', preis: 6, satt: 10, gesund: 5, ab: 1 },
+    { id: 'apfel', name: 'Apfel', preis: 6, durst: 6, satt: 10, gesund: 5, ab: 1 },
     { id: 'pesto', name: 'Nudeln mit Pesto', preis: 20, satt: 34, spass: 5, ab: 2, liebling: true },
     { id: 'wrap', name: 'Nutella-Wrap', preis: 17, satt: 22, spass: 12, ab: 3, liebling: true },
     { id: 'banane', name: 'Banane', preis: 7, satt: 12, energie: 5, ab: 3 },
     { id: 'schmarrn', name: 'Kaiserschmarrn', preis: 25, satt: 34, spass: 10, ab: 4, liebling: true },
     { id: 'klopse', name: 'Königsberger Klopse', preis: 31, satt: 45, spass: 6, ab: 6, liebling: true },
     { id: 'pasta', name: 'Patricias Pasta', preis: 28, satt: 40, spass: 14, ab: 8, liebling: true },
-    { id: 'eis', name: 'Eis vom See', preis: 14, satt: 10, spass: 16, ab: 5 },
-    { id: 'suppe', name: 'Nudelsuppe', preis: 17, satt: 24, gesund: 12, ab: 7 },
+    { id: 'eis', name: 'Eis vom See', preis: 14, durst: 6, satt: 10, spass: 16, ab: 5 },
+    { id: 'suppe', name: 'Nudelsuppe', preis: 17, durst: 12, satt: 24, gesund: 12, ab: 7 },
     { id: 'langos', name: 'Lángos aus Budapest', preis: 34, satt: 42, spass: 12, ab: 14 },
-    { id: 'shake', name: 'Proteinshake', preis: 20, satt: 15, energie: 18, ab: 10 },
     { id: 'torte', name: 'Geburtstagstorte', preis: 56, satt: 50, spass: 30, ab: 16 },
     { id: 'gold', name: 'Goldener Pfannkuchen', preis: 250, satt: 100, spass: 50, gesund: 30, energie: 30, ab: 20 },
   ],
@@ -152,6 +153,21 @@ const INHALT = {
     { id: 'pflaster', name: 'Pflaster', preis: 12, gesund: 20, ab: 2 },
     { id: 'vitamine', name: 'Vitamine', preis: 30, gesund: 40, energie: 15, ab: 5, bitter: true },
   ],
+
+  /* ---- TRINKEN: durst = wie viel Durst es löscht. Wasser kommt aus dem Hahn und ist immer da ---- */
+  trinken: [
+    { id: 'wasser', name: 'Wasser', preis: 0, durst: 18, ab: 1 },
+    { id: 'schorle', name: 'Apfelschorle', preis: 9, durst: 35, spass: 4, ab: 1 },
+    { id: 'kakao', name: 'Kakao', preis: 14, durst: 30, satt: 6, spass: 10, ab: 3 },
+    { id: 'kaffee', name: 'Eiskaffee', preis: 18, durst: 25, energie: 14, ab: 6 },
+    { id: 'shake', name: 'Proteinshake', preis: 20, durst: 40, satt: 15, energie: 18, ab: 10 },
+  ],
+
+  /* ---- WERTE: Wie schnell alles sinkt (Punkte pro Stunde, auch wenn das Spiel zu ist) ----
+     schlafVoll: so viele Stunden braucht Fritz bei geschlossenem Spiel, um ganz auszuschlafen
+     schlafOffen: so viele Minuten, wenn sie dabei zusieht
+     imSchlaf: so viel vom normalen Verbrauch bleibt, während er schläft */
+  werte: { hunger: 4.5, durst: 6, sauber: 2.5, energie: 3.5, spass: 4, schlafVoll: 3, schlafOffen: 4, imSchlaf: .4 },
 
   /* ---- KLEIDUNG: teil = haare, oben, unten, hut, brille ---- */
   kleidung: [

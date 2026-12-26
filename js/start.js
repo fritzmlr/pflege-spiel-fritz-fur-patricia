@@ -18,7 +18,7 @@ const Start = {
   async begruessen() {
     this.drin = true; for (const n of ['hallo', 'vermisst', 'guten-morgen']) Ton.laden(n);
     if (!Z.intro) return this.intro();
-    const f = INHALT.tage[tagMonat()], fk = heute(); if (Z.schlaeft) { Blase.sag('Psst. Er schläft noch.', 2600); }
+    const f = INHALT.tage[tagMonat()], fk = heute(); if (Z.schlaeft) { Blase.sag(Z.w.energie >= 99 ? 'Er ist ausgeschlafen. Mach das Licht an.' : `Psst. Er schläft noch. Energie ${Math.round(Z.w.energie)} von 100.`, 3600); }
     else { const h = new Date().getHours(); this.weg > 172800 ? sprich('vermisst', { vorrang: true }) : h >= 5 && h < 11 && this.weg > 14400 ? sprich('guten-morgen', { vorrang: true }) : sprich('hallo', { vorrang: true }); Fritz.jubel(900); FX.herzen(4); }
     await warte(2300); if (f && !Z.feste[fk]) await this.fest(f, fk); else await Unterwegs.pruef(this.weg); levelFeiern();
   },

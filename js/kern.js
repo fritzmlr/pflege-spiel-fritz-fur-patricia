@@ -12,8 +12,8 @@ const tagMonat = (d = new Date()) => `${String(d.getDate()).padStart(2, '0')}.${
 const istNacht = () => { const h = new Date().getHours(); return h >= 20 || h < 6; };
 const RUHIG = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const WERTE = { hunger: 'Hunger', sauber: 'Sauberkeit', energie: 'Energie', spass: 'Spaß', gesund: 'Gesundheit' };
-const essenVon = id => INHALT.essen.find(e => e.id === id);
+const WERTE = { hunger: 'Hunger', durst: 'Durst', sauber: 'Sauberkeit', energie: 'Energie', spass: 'Spaß', gesund: 'Gesundheit' };
+const KUECHE = [...INHALT.essen, ...INHALT.trinken], essenVon = id => KUECHE.find(e => e.id === id);
 const medizinVon = id => INHALT.medizin.find(e => e.id === id);
 const kleidVon = id => INHALT.kleidung.find(e => e.id === id);
 const tapeteVon = id => INHALT.tapeten.find(e => e.id === id);
@@ -23,7 +23,7 @@ const SCHLUESSEL = 'pet-fritz-1';
 function neuerStand() {
   return {
     v: 1, start: Date.now(), zuletzt: Date.now(), intro: false,
-    w: { hunger: 62, sauber: 70, energie: 80, spass: 60, gesund: 95 },
+    w: { hunger: 62, durst: 66, sauber: 70, energie: 80, spass: 60, gesund: 95 },
     muenzen: 60, xp: 0, level: 1,
     vorrat: { pfannkuchen: 2, muesli: 2, apfel: 1 }, medizin: { tee: 1 },
     besitz: INHALT.kleidung.filter(k => !k.preis && !k.medaillen).map(k => k.id).concat('t-standard'),
@@ -58,29 +58,35 @@ const Speicher = {
 };
 
 /* ---------- Werte in Echtzeit ---------- */
-const PRO_STUNDE = { hunger: 5, sauber: 3.4, energie: 4.2, spass: 5 };
+const SINKT = ['hunger', 'durst', 'sauber', 'energie', 'spass'];
 const BODEN = 12; // tiefer fällt nie etwas
 function plus(wert, n) {
   const unten = n < 0 ? Math.min(BODEN, Z.w[wert]) : 0;
   Z.w[wert] = klemm(Z.w[wert] + n, unten, 100);
 }
 function zeitVergeht(sek, offline) {
-  const h = klemm(sek, 0, 86400 * 60) / 3600, tempo = offline ? .8 : 1;
-  for (const k in PRO_STUNDE) {
-    if (Z.schlaeft && k === 'energie') continue;
-    plus(k, -PRO_STUNDE[k] * h * tempo * (Z.schlaeft ? .5 : 1));
+  // In Schritten von höchstens 10 Minuten, damit "hungrig" erst ab dem Moment zählt, in dem er es wirklich ist
+  let rest = klemm(sek, 0, 86400 * 60); const E = INHALT.werte;
+  while (rest > 0) {
+    const s = Math.min(rest, 600), h = s / 3600; rest -= s;
+    for (const k of SINKT) if (!(Z.schlaeft && k === 'energie')) plus(k, -E[k] * h * (Z.schlaeft ? E.imSchlaf : 1));
+    if (Z.schlaeft) plus('energie', offline ? h * 100 / E.schlafVoll : s / 60 * 100 / E.schlafOffen);
+    const schlecht = (Z.w.hunger < 20) + (Z.w.durst < 20) + (Z.w.sauber < 20);
+    plus('gesund', schlecht ? -1.2 * schlecht * h : 2 * h);
   }
-  if (Z.schlaeft) plus('energie', offline ? sek / 60 * 1.2 : sek * .55); // offen: in rund 3 Minuten ausgeschlafen
-  const schlecht = (Z.w.hunger < 20) + (Z.w.sauber < 20);
-  plus('gesund', schlecht ? -2.2 * schlecht * h : 2 * h);
   if (Z.w.gesund < 35) Z.krank = true;
   if (Z.krank && Z.w.gesund >= 65) Z.krank = false;
+}
+function reicht(w) { // Zeitangabe beim Antippen eines Werts
+  const E = INHALT.werte, st = h => h < .75 ? 'weniger als einer Stunde' : h < 1.5 ? 'etwa einer Stunde' : `etwa ${Math.round(h)} Stunden`;
+  if (w === 'gesund') return ''; if (w === 'energie' && Z.schlaeft) return Z.w.energie >= 99 ? ' Ausgeschlafen.' : ` Ausgeschlafen in ${st((100 - Z.w.energie) / 100 * E.schlafVoll)}, auch wenn das Spiel zu ist.`;
+  const f = Z.w[w] - 25; return f <= 0 ? '' : ` Wird knapp in ${st(f / E[w] / (Z.schlaeft ? E.imSchlaf : 1))}.`;
 }
 function stimmung() {
   if (Z.schlaeft) return 'schlaeft';
   if (Z.krank) return 'krank';
   if (Z.beleidigt > Date.now()) return 'beleidigt';
-  const w = Z.w, l = [['hungrig', w.hunger, 32], ['muede', w.energie, 25], ['dreckig', w.sauber, 30], ['traurig', w.spass, 26]]
+  const w = Z.w, l = [['hungrig', w.hunger, 32], ['durstig', w.durst, 32], ['muede', w.energie, 25], ['dreckig', w.sauber, 30], ['traurig', w.spass, 26]]
     .filter(x => x[1] < x[2]).sort((a, b) => a[1] / a[2] - b[1] / b[2]);
   return l.length ? l[0][0] : 'gluecklich';
 }
@@ -98,7 +104,7 @@ function xp(n) {
 const levelAuf = [];
 function freiAb(l) {
   const r = [];
-  INHALT.essen.forEach(x => x.ab === l && r.push(['essen', x]));
+  KUECHE.forEach(x => x.ab === l && r.push(['essen', x]));
   INHALT.medizin.forEach(x => x.ab === l && r.push(['medizin', x]));
   INHALT.kleidung.forEach(x => x.ab === l && r.push(['kleid', x]));
   INHALT.tapeten.forEach(x => x.ab === l && r.push(['tapete', x]));
@@ -120,6 +126,7 @@ const zahl = n => Z.zaehler[n] || 0;
 const STUFE = () => [5, 10, 16, 24].filter(l => Z.level >= l).length;
 const PFLEGE = [
   ['fuettern', [3, 4, 4, 5, 5], 'Füttere Fritz {n}x'], ['liebling', [2, 3, 3, 4, 4], 'Gib ihm {n}x Lieblingsessen'], ['waschen', [1, 1, 2, 2, 2], 'Mach einen dreckigen Fritz {n}x blitzsauber'],
+  ['trinken', [2, 3, 3, 4, 4], 'Gib Fritz {n}x etwas zu trinken'],
   ['kraulen', [12, 18, 25, 30, 40], 'Kraul Fritz {n}x'], ['sternekueche', [1, 2, 2, 3, 3], 'Koch {n}x perfekt (drei Treffer)'], ['p:ball', [6, 9, 12, 15, 20], 'Halt den Ball {n}x am Stück oben'],
   ['fund', [1, 2, 3, 3, 4], 'Finde {n} Dinge an euren Orten', 1, () => Z.kapitel > 0],
 ];

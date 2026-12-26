@@ -1,5 +1,5 @@
 /* Oberfläche: Kopfzeile, Blätter, Laden, Album, Aufgaben, Karte, Einstellungen */
-const FARBE = { hunger: '#ffb347', sauber: '#6fc6f2', energie: '#ffe04f', spass: '#c9a0f2', gesund: '#ff8d8d' };
+const FARBE = { hunger: '#ffb347', durst: '#5fb4f5', sauber: '#7fe0c4', energie: '#ffe04f', spass: '#c9a0f2', gesund: '#ff8d8d' };
 const preisSchild = n => `<span class="preis">${ding('muenze', 20)}${n}</span>`;
 
 const HUD = {
@@ -22,8 +22,8 @@ const HUD = {
     const auf = Z.tag.aufgaben.some(a => a.stand >= a.n && !a.geholt) || !Z.tag.geschenk;
     $('#k-aufgabe').classList.toggle('punkt', auf); $('#k-aufgabe').classList.toggle('wackel', !Z.tag.geschenk);
     Geschichte.melden(); $('#k-karte').classList.toggle('punkt', Geschichte.bereit()); $('#k-album').classList.toggle('punkt', Object.keys(Z.album).some(k => !(Z.gesehen || {})[k]));
-    for (const [r, w, g] of [['kueche', 'hunger', 32], ['bad', 'sauber', 30], ['schlaf', 'energie', 25], ['spiel', 'spass', 26]]) $(`.nav[data-x=${r}]`).classList.toggle('punkt', Z.w[w] < g);
-    $('.nav[data-x=apotheke]').classList.toggle('punkt', Z.krank);
+    for (const [r, w, g] of [['bad', 'sauber', 30], ['schlaf', 'energie', 25], ['spiel', 'spass', 26]]) $(`.nav[data-x=${r}]`).classList.toggle('punkt', Z.w[w] < g);
+    $('.nav[data-x=kueche]').classList.toggle('punkt', Z.w.hunger < 32 || Z.w.durst < 32); $('.nav[data-x=apotheke]').classList.toggle('punkt', Z.krank);
   },
   spaeter: [],
   toast(t, s = 'stern') { if (!$('#spiel').hidden || !$('#szene').hidden) { this.spaeter.push([t, s]); return; } const e = el(`<div class="toast">${SYM[s] || SYM.stern}<span>${sicher(t)}</span></div>`); $('#toasts').append(e); while ($('#toasts').children.length > 2) $('#toasts').firstElementChild.remove(); setTimeout(() => e.remove(), 2600); },
@@ -103,8 +103,8 @@ const reiter = (a, l, an) => `<div class="reiter" role="tablist">${l.map(([k, t]
 const Laden = {
   tab: 'essen',
   zeig(tab, oben) {
-    if (tab) this.tab = tab; const T = [['essen', 'Essen'], ['kleid', 'Kleidung'], ['tapete', 'Tapeten'], ['medizin', 'Medizin']];
-    const L = { essen: INHALT.essen, kleid: INHALT.kleidung, tapete: INHALT.tapeten, medizin: INHALT.medizin }[this.tab];
+    if (tab) this.tab = tab; const T = [['essen', 'Küche'], ['kleid', 'Kleidung'], ['tapete', 'Tapeten'], ['medizin', 'Medizin']];
+    const L = { essen: KUECHE, kleid: INHALT.kleidung, tapete: INHALT.tapeten, medizin: INHALT.medizin }[this.tab];
     const karten = [...L].filter(x => x.preis || x.medaillen).sort((a, b) => (a.ab || 99) - (b.ab || 99) || a.preis - b.preis).map(x => {
       const zu = x.ab > Z.level || (x.medaillen && !Z.besitz.includes(x.id)), hat = Z.besitz.includes(x.id), n = this.tab === 'essen' ? Z.vorrat[x.id] : this.tab === 'medizin' ? Z.medizin[x.id] : 0;
       return `<button class="ware ${zu ? 'zu' : ''}" data-a="kauf" data-x="${x.id}" ${zu ? 'aria-disabled="true"' : ''}>${bildVon(this.tab, x)}<span>${sicher(x.name)}</span>${zu ? `<span class="preis zu">${x.medaillen ? x.medaillen + ' Medaillen' : 'ab Level ' + x.ab}</span>` : hat ? '<span class="preis ok">gehört dir</span>' : preisSchild(x.preis)}${n ? `<b class="menge">${n}</b>` : ''}</button>`;
@@ -112,7 +112,7 @@ const Laden = {
     Blatt.auf('Laden', `<div class="gitter">${karten}</div>`, { geld: 1, n: 'laden', reiter: reiter('ladenTab', T, this.tab), oben });
   },
   async kauf(id) {
-    const x = [...INHALT.essen, ...INHALT.kleidung, ...INHALT.tapeten, ...INHALT.medizin].find(e => e.id === id);
+    const x = [...KUECHE, ...INHALT.kleidung, ...INHALT.tapeten, ...INHALT.medizin].find(e => e.id === id);
     if (x.medaillen && !Z.besitz.includes(id)) { Ton.fx.schlecht(); return HUD.toast(`Du hast ${MEDAILLEN.summe()} von ${x.medaillen} Medaillen`, 'schloss'); }
     if (x.ab > Z.level) { Ton.fx.schlecht(); return HUD.toast(`Gibt es ab Level ${x.ab}`, 'schloss'); }
     if (Z.besitz.includes(id)) { if (this.tab === 'kleid') { Blatt.zu(); Raum.geh('schrank'); Schrank.trage(id); } else this.tapete(x); return; }
@@ -154,7 +154,7 @@ const Album = {
   teile() {
     return {
       funde: ['Fundstücke', INHALT.funde.map(f => ({ id: f.id, name: f.name, text: f.text, bild: ding(f.id), selten: f.selten, wo: 'Zu finden: ' + (INHALT.geschichte.find(g => g.id === f.ort) || {}).ort }))],
-      essen: ['Essen', INHALT.essen.map(e => ({ id: 'e-' + e.id, name: e.name, text: e.liebling ? 'Eins seiner Lieblingsessen.' : 'Schon mal probiert.', bild: ding(e.id), wo: 'Fütter Fritz damit.' }))],
+      essen: ['Essen', KUECHE.map(e => ({ id: 'e-' + e.id, name: e.name, text: e.liebling ? 'Eins seiner Lieblingsessen.' : 'Schon mal probiert.', bild: ding(e.id), wo: 'Fütter Fritz damit.' }))],
       kleid: ['Kleidung', INHALT.kleidung.filter(k => k.preis || k.medaillen).map(k => ({ id: 'k-' + k.id, name: k.name, text: 'Hängt im Schrank.', bild: kleidBild(k), wo: k.medaillen ? `Gibt es für ${k.medaillen} Medaillen.` : `Im Laden ab Level ${k.ab}.` }))],
       momente: ['Momente', MOMENTE.map(m => ({ id: m[0], name: m[1], text: m[2], bild: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#c78a17"/><circle cx="32" cy="30" r="27" fill="#ffd25e"/><g transform="translate(14 12) scale(1.500)" fill="#a3660c"><path d="M12 1.500L15.300 8.400L22.800 9.300L17.300 14.500L18.700 22L12 18.300L5.300 22L6.700 14.500L1.200 9.300L8.700 8.400Z"/></g></svg>`, wo: m[2] }))],
       medaillen: ['Medaillen', Object.entries(MEDAILLEN.ziele).flatMap(([id, zi]) => zi.map((z, i) => ({ id: `md-${id}-${i + 1}`, name: `${INHALT.spiele[id].name}: ${MEDAILLEN.namen[i]}`, text: `${z}${MEDAILLEN.einheit(id)} geschafft.`, bild: MEDAILLEN.bild(i + 1), selten: i + 1, wo: `Hol ${z}${MEDAILLEN.einheit(id)}.` })))],
@@ -241,14 +241,14 @@ const Mehr = {
   async laden() { const c = $('#code').value; if (!c.trim()) return HUD.toast('Erst den Code einfügen'); try { JSON.parse(decodeURIComponent(escape(atob(c.trim())))); } catch (e) { Ton.fx.schlecht(); return HUD.toast('Der Code ist unvollständig'); } if (await Meldung.zeig({ titel: 'Spielstand ersetzen?', text: 'Der jetzige Stand geht dabei verloren.', knoepfe: [['ja', 'Ersetzen', 'rot'], ['nein', 'Abbrechen', 'hell']] }) === 'ja') try { Speicher.ausCode(c); location.reload(); } catch (e) { HUD.toast('Der Code passt nicht'); } },
   async reset() { if (await Meldung.zeig({ titel: 'Wirklich neu anfangen?', text: 'Level, Münzen und Album sind dann weg.', knoepfe: [['nein', 'Lieber nicht'], ['ja', 'Alles löschen', 'rot']] }) === 'ja') { Z = neuerStand(); Speicher.n = 0; Speicher.sichern(); location.reload(); } },
 };
-const WERTTIPP = { hunger: 'In der Küche füttern', sauber: 'Im Bad schrubben und abduschen', energie: 'Im Schlafzimmer Licht aus', spass: 'Kraulen oder etwas spielen', gesund: 'Satt und sauber halten, sonst Apotheke' };
+const WERTTIPP = { hunger: 'In der Küche füttern', durst: 'In der Küche etwas zu trinken geben', sauber: 'Im Bad schrubben und abduschen', energie: 'Im Schlafzimmer Licht aus', spass: 'Kraulen oder etwas spielen', gesund: 'Satt, sauber und nicht durstig halten, sonst Apotheke' };
 const AKTION = {
   zu: () => Blatt.zu(), raum: x => Raum.geh(x), laden: () => Laden.zeig(), ladenTab: x => Laden.zeig(x, 1), kauf: x => Laden.kauf(x),
   aufgaben: () => Aufgaben.zeig(), lohn: x => Aufgaben.lohn(+x), bonus: () => Aufgaben.bonus(), geschenk: () => Aufgaben.geschenk(),
   album: () => Album.zeig(), albumTab: x => Album.zeig(x, 1), sticker: x => Album.sticker(x), albumLohn: () => Album.lohn(),
   karte: () => Geschichte.karte(), kapitel: () => Geschichte.spiel(Z.kapitel), nochmal: x => Geschichte.spiel(+x), besuch: x => { Blatt.zu(); Raum.geh('ort:' + x); }, brief: () => { Blatt.zu(); Geschichte.brief(); },
   mehr: () => Mehr.zeig(), opt: x => { Z.opt[x] = !Z.opt[x]; Ton.stumm(); Ton.musikAn(); if (!Z.opt.stimme) Ton.schweig(); Speicher.sichern(); Mehr.zeig(); }, sichern: () => Mehr.sichern(), laden2: () => Mehr.laden(), reset: () => Mehr.reset(),
-  wertInfo: x => HUD.toast(`${WERTE[x]} ${Math.round(Z.w[x])} von 100. ${WERTTIPP[x]}.`, x),
+  wertInfo: x => HUD.toast(`${WERTE[x]} ${Math.round(Z.w[x])} von 100.${reicht(x) || ` ${WERTTIPP[x]}.`}`, x),
   levelInfo: () => HUD.toast(Z.level >= MAX_LEVEL ? 'Höchstes Level erreicht' : `Noch ${xpFuer(Z.level) - Z.xp} Punkte bis Level ${Z.level + 1}`),
   kochen: () => Kochen.zeig(), rezept: x => Kochen.los(x), licht: () => Raum.licht(), nachricht: () => Aufgaben.zeig(), spiel: x => Spiele.start(x), schrankTab: x => { Schrank.tab = x; Raum.schale(); }, trage: x => Schrank.trage(x),
   suchen: () => Raum.suchen(), heim: () => Raum.geh('spiel'), kuss: () => Raum.kuss(), ansehen: () => { const g = INHALT.geschichte.findIndex(g => 'ort:' + g.id === Raum.id); Geschichte.spiel(g); },

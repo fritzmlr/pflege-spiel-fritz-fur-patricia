@@ -48,7 +48,7 @@ const Raum = {
   },
   schale() {
     const s = $('#schale'), id = this.id, st = (a, x, b, t, o = '') => `<button class="stueck ${o}" data-a="${a}" data-x="${x}">${b}<span>${t}</span></button>`; let h = '';
-    if (id === 'kueche') { h = st('kochen', '', ding('topf'), 'Kochen', 'an') + INHALT.essen.filter(e => Z.vorrat[e.id] > 0).map(e => `<button class="stueck" data-zieh="essen" data-id="${e.id}" aria-label="${sicher(e.name)}">${ding(e.id)}<span>${sicher(e.name)}</span><b>${Z.vorrat[e.id]}</b></button>`).join('') + `<button class="stueck" data-a="ladenTab" data-x="essen">${ding('muenze')}<span>Einkaufen</span></button>`; }
+    if (id === 'kueche') { h = st('kochen', '', ding('topf'), 'Kochen', 'an') + [essenVon('wasser'), ...KUECHE.filter(e => Z.vorrat[e.id] > 0)].map(e => `<button class="stueck" data-zieh="essen" data-id="${e.id}" aria-label="${sicher(e.name)}">${ding(e.id)}<span>${sicher(e.name)}</span>${e.id === 'wasser' ? '' : `<b>${Z.vorrat[e.id]}</b>`}</button>`).join('') + `<button class="stueck" data-a="ladenTab" data-x="essen">${ding('muenze')}<span>Einkaufen</span></button>`; }
     else if (id === 'bad') h = `<div class="tatzen"><button class="stueck breit fest ${this.schwammWeg ? 'weg' : ''}" data-zieh="schwamm">${ding('schwamm')}<span>Schrubben</span></button><button class="stueck breit fest" data-zieh="dusche">${ding('dusche')}<span>Abduschen</span></button></div>`;
     else if (id === 'schlaf') h = `<div class="tatzen"><button class="knopf ${Z.schlaeft ? 'gelb' : ''}" data-a="licht" style="min-height:64px;font-size:20px">${Z.schlaeft ? 'Licht an' : 'Licht aus'}</button><button class="knopf hell" data-a="nachricht" style="min-height:64px">${SYM.brief} Heute</button></div>`;
     else if (id === 'spiel') h = st('zufallsspiel', '', ding('wuerfel'), 'Langeweile?', 'breit an') + st('duell', '', fritzSVG({ nurKopf: 1, mimik: Duell.heute().geschafft ? 'beleidigt' : 'frech' }), Duell.heute().geschafft ? 'Gewonnen' : 'Duell', 'breit' + (Duell.heute().geschafft ? '' : ' an')) + Object.entries(INHALT.spiele).map(([k, x]) => st(x.ab > Z.level ? 'spielZu' : 'spiel', k, Spiele.bild(k) + (MEDAILLEN.stufe(k) ? `<i class="md">${MEDAILLEN.bild(MEDAILLEN.stufe(k), 30)}</i>` : ''), x.ab > Z.level ? 'ab Level ' + x.ab : x.name, 'breit ' + (x.ab > Z.level ? 'zu' : ''))).join('');
@@ -59,14 +59,15 @@ const Raum = {
   },
   /* ----- Küche ----- */
   async fuettern(id) {
-    const e = essenVon(id); if (!Z.vorrat[id] || this.isst) return; if (Z.schlaeft) return;
-    if (Z.w.hunger >= 97) { spruch('satt'); Fritz.zeig('eklig', 1200); return Ton.fx.schlecht(); }
-    this.isst = true; if (--Z.vorrat[id] <= 0) delete Z.vorrat[id]; this.schale(); const alt = Z.w.hunger;
-    Fritz.zeig('essen', 1700); for (let i = 0; i < 3; i++) { Ton.fx.biss(); FX.kruemel(); await warte(330); }
-    plus('hunger', e.satt); plus('spass', e.spass || 0); plus('gesund', e.gesund || 0); plus('energie', e.energie || 0); plus('sauber', -2.500);
-    FX.zahl('+' + Math.round(Z.w.hunger - alt)); if (e.liebling) FX.herzen(5); insAlbum('e-' + id, e.name);
-    if (Z.beleidigt > Date.now()) { Z.beleidigt = 0; } ereignis('fuettern'); if (e.liebling) ereignis('liebling'); xp(5 + e.satt / 5); HUD.neu(); this.isst = false;
-    if (Math.random() < .6 || e.liebling) sprich('essen'); if (id === 'gold') { FX.konfetti(); Fritz.jubel(); } levelFeiern();
+    const e = essenVon(id), trinkt = INHALT.trinken.includes(e); if ((!Z.vorrat[id] && id !== 'wasser') || this.isst) return; if (Z.schlaeft) return;
+    if (trinkt && Z.w.durst >= 97) { spruch('voll'); Fritz.zeig('eklig', 1200); return Ton.fx.schlecht(); }
+    if (!trinkt && Z.w.hunger >= 97) { spruch('satt'); Fritz.zeig('eklig', 1200); return Ton.fx.schlecht(); }
+    this.isst = true; if (id !== 'wasser' && --Z.vorrat[id] <= 0) delete Z.vorrat[id]; this.schale(); const wert = trinkt ? 'durst' : 'hunger', alt = Z.w[wert];
+    Fritz.zeig('essen', 1700); for (let i = 0; i < 3; i++) { trinkt ? Ton.fx.schluck(i) : (Ton.fx.biss(), FX.kruemel()); await warte(330); }
+    plus('hunger', e.satt || 0); plus('durst', e.durst || 0); plus('spass', e.spass || 0); plus('gesund', e.gesund || 0); plus('energie', e.energie || 0); if (!trinkt) plus('sauber', -2.500);
+    FX.zahl('+' + Math.round(Z.w[wert] - alt)); if (e.liebling) FX.herzen(5); insAlbum('e-' + id, e.name);
+    if (Z.beleidigt > Date.now()) { Z.beleidigt = 0; } ereignis(trinkt ? 'trinken' : 'fuettern'); if (e.liebling) ereignis('liebling'); xp(trinkt ? 4 : 5 + e.satt / 5); HUD.neu(); this.isst = false;
+    if (!trinkt && (Math.random() < .6 || e.liebling)) sprich('essen'); if (id === 'gold') { FX.konfetti(); Fritz.jubel(); } levelFeiern();
   },
   /* ----- Apotheke ----- */
   medizin(id) {
