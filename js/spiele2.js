@@ -3,7 +3,7 @@
 /* ---------- Medaillen: vier Stufen je Spiel ---------- */
 const MEDAILLEN = {
   namen: ['Bronze', 'Silber', 'Gold', 'Diamant'], farben: [['#d08a4e', '#a4622c'], ['#cfd8ea', '#94a2c0'], ['#ffd25e', '#d99f25'], ['#8fe3f5', '#3fa6cf']], lohn: INHALT.geld.medaillen,
-  ziele: { fangen: [25, 60, 110, 180], springen: [80, 200, 350, 550], traktor: [250, 600, 1100, 1800], memory: [3, 10, 25, 50], turm: [12, 28, 50, 85], haufen: [400, 1000, 2000, 3000], klavier: [50, 75, 92, 100], elfmeter: [6, 14, 25, 40], rad: [100, 400, 800, 1100], gym: [30, 60, 110, 170] },
+  ziele: { fangen: [120, 300, 550, 850], springen: [150, 320, 520, 750], traktor: [400, 1000, 2000, 3200], memory: [3, 10, 25, 50], turm: [15, 32, 55, 85], haufen: [400, 1000, 2000, 3000], klavier: [50, 75, 92, 100], elfmeter: [6, 16, 32, 50], rad: [150, 700, 2200, 4500], gym: [50, 100, 150, 200] },
   einheit: id => id === 'memory' ? ' Siege' : SPIEL[id].einheit || (id === 'turm' ? ' Etagen' : ' Punkte'),
   wert: id => id === 'memory' ? zahl('memory') : Z.rekord[id] || 0,
   stufe: id => [4, 3, 2, 1].find(i => Z.album[`md-${id}-${i}`]) || 0,
@@ -28,12 +28,38 @@ const MEDAILLEN = {
 MOMENTE.push(['m-med', 'Medaillenjägerin', '10 Medaillen gesammelt', () => MEDAILLEN.summe() >= 10], ['m-diamant', 'Funkelt wie du', 'Eine Diamantmedaille geholt', () => Object.keys(MEDAILLEN.ziele).some(id => MEDAILLEN.stufe(id) === 4)],
   ['m-duell', 'Große Klappe, nichts dahinter', '10 Duelle gegen Fritz gewonnen', () => zahl('duell') >= 10], ['m-haufen', 'Aus Essen wird Fritz', 'Im Naschhaufen einen Fritz gebaut', () => zahl('haufenfritz') >= 1]);
 
+/* ---------- Kunststücke: je Spiel fünf kleine Ziele nacheinander, immer eins davon aktiv ----------
+   [Text, Zähler aus der Runde, Anzahl] */
+const KUNST = {
+  liste: {
+    fangen: [['Fang 15 am Stück', 'serie', 15], ['Fang eine ganze Essensfigur', 'figur', 1], ['Fang 2 goldene Pfannkuchen', 'gold', 2], ['150 Punkte ohne Topf', 'heil', 150], ['Fang 60 am Stück', 'serie', 60]],
+    springen: [['Triff 4 Federn', 'feder', 4], ['Sammel 5 Münzen', 'muenze', 5], ['Spring auf eine Ente', 'ente', 1], ['200 m ohne Fehler', 'heil', 200], ['Spring auf 4 Enten', 'ente', 4]],
+    traktor: [['Press 3 Ballen', 'ballen', 3], ['Folg einer Goldspur', 'goldspur', 1], ['Fahr 4x knapp vorbei', 'knapp', 4], ['500 Punkte ohne Unfall', 'heil', 500], ['Folg 3 Goldspuren', 'goldspur', 3]],
+    memory: [['Finde 3 Paare am Stück', 'reihe', 3], ['Leicht mit höchstens 11 Zügen', 'z6', 989], ['Gewinn gegen frechen Fritz', 'frech', 1], ['Mittel mit höchstens 15 Zügen', 'z8', 985], ['Schwer mit höchstens 24 Zügen', 'z12', 976]],
+    turm: [['3x perfekt am Stück', 'perfekt', 3], ['15 Etagen ohne Fehler', 'heil', 15], ['6x perfekt am Stück', 'perfekt', 6], ['35 Etagen ohne Fehler', 'heil', 35], ['12x perfekt am Stück', 'perfekt', 12]],
+    haufen: [['Schaff eine 3er-Kette', 'kette', 3], ['Bau eine Suppe', 'groesse', 5], ['600 Punkte ohne Niesen', 'leise', 600], ['Schaff eine 5er-Kette', 'kette', 5], ['Bau einen Pfannkuchen', 'groesse', 9]],
+    klavier: [['Triff 20 Noten am Stück', 'serie', 20], ['80 % bei „Ode an die Freude“', 'pode', 80], ['Triff 45 Noten am Stück', 'serie', 45], ['90 % beim Boogie', 'pboogie', 90], ['85 % bei „Für Elise“', 'pelise', 85]],
+    elfmeter: [['Triff 3x in Folge', 'lauf', 3], ['Schieß 3 Traumtore', 'traum', 3], ['Triff mit dem goldenen Ball', 'goldtor', 1], ['Triff 8x in Folge', 'lauf', 8], ['Schieß 7 Traumtore', 'traum', 7]],
+    rad: [['Sammel 12 Pfannkuchen', 'kuchen', 12], ['Mach 5 Saltos', 'salto', 5], ['Fahr über 2 Rampen', 'rampe', 2], ['250 km ohne Unfall', 'heil', 250], ['600 km ohne Unfall', 'heil', 600]],
+    gym: [['2x perfekt am Stück', 'perfekt', 2], ['Schaff 20 Tipps im Endspurt', 'pump', 20], ['50 kg ohne Fehler', 'heil', 50], ['5x perfekt am Stück', 'perfekt', 5], ['110 kg ohne Fehler', 'heil', 110]],
+  },
+  akt(id) { return this.liste[id] && this.liste[id][Z.kunst[id] || 0]; },
+  summe: () => Object.values(Z.kunst).reduce((s, x) => s + x, 0),
+  zeig(g) { const a = this.akt(g.id), e = $('#kunst'); if (!a || !e || g.frei) return; e.innerHTML = `<b>Kunststück</b> ${a[0]}`; e.dataset.s = g.id; e.className = 'da'; setTimeout(() => { if (Spiele.g === g && !g.kunst) e.className = ''; }, 3600); },
+  pruef(g) {
+    const a = this.akt(g.id); if (!a || g.kunst || g.frei || !((g.st[a[1]] || 0) >= a[2])) return; // höchstens eins je Runde
+    g.kunst = a[0]; Z.kunst[g.id] = (Z.kunst[g.id] || 0) + 1; Z.muenzen += INHALT.geld.kunststueck; xp(15); ereignis('kunst'); Ton.fx.selten(); const e = $('#kunst'); if (e) { e.innerHTML = `<b>Geschafft!</b> ${a[0]} <b>+${INHALT.geld.kunststueck}</b>`; e.className = 'da gut'; setTimeout(() => { if (Spiele.g === g) e.className = ''; }, 2600); }
+  },
+  zeile(g) { if (g.frei) return ''; const a = this.akt(g.id), n = this.liste[g.id].length, z = Z.kunst[g.id] || 0; return (g.kunst ? `<p class="kzeile gut">Kunststück geschafft, +${INHALT.geld.kunststueck} Münzen</p>` : '') + (a ? `<p class="kzeile">Kunststück ${z + 1} von ${n}: <b>${a[0]}</b></p>` : g.kunst ? '<p class="kzeile">Das waren alle Kunststücke hier. Wow.</p>' : ''); },
+};
+MOMENTE.push(['m-kunst', 'Zirkusreif', '10 Kunststücke geschafft', () => KUNST.summe() >= 10], ['m-kunst2', 'Kann einfach alles', 'Alle 50 Kunststücke geschafft', () => KUNST.summe() >= 50]);
+
 /* ---------- Duell des Tages: Fritz legt vor ---------- */
 const Duell = {
   heute() {
     if (Z.tag.duell) return Z.tag.duell;
-    const l = Object.keys(INHALT.spiele).filter(id => INHALT.spiele[id].ab <= Z.level && !['memory', 'haufen'].includes(id) && id !== Z.duellZuletzt), id = wahl(l), b = MEDAILLEN.ziele[id][0], r = Z.rekord[id] || 0;
-    let ziel = Math.round(Math.max(b * .7, r * zufall(.75, .97))); if (id === 'klavier') ziel = Math.min(90, ziel);
+    const l = Object.keys(INHALT.spiele).filter(id => INHALT.spiele[id].ab <= Z.level && !['memory', 'haufen'].includes(id) && id !== Z.duellZuletzt), id = wahl(l), b = MEDAILLEN.ziele[id][0], r = Z.form[id] || Math.min(Z.rekord[id] || 0, MEDAILLEN.ziele[id][1]) * .85;
+    let ziel = Math.round(Math.max(b * .7, r * zufall(.95, 1.2))); // etwas besser als ihre letzten Runden if (id === 'klavier') ziel = Math.min(90, ziel);
     Z.duellZuletzt = id; return Z.tag.duell = { id, ziel, text: Math.floor(Math.random() * INHALT.duell.length), geschafft: false };
   },
   punkte(d = this.heute()) { return d.ziel + (SPIEL[d.id].einheit || ''); },
@@ -63,18 +89,19 @@ const Unterwegs = {
 
 /* ===== Pfannkuchenturm ===== */
 SPIEL.turm = {
-  faktor: 1.6, deckel: 120, SORTEN: [['#f7c670', '#c98434'], ['#f9d58b', '#d19a45'], ['#8a5a3a', '#5a2d17'], ['#f7c670', '#c98434'], ['#b9a4ea', '#7d62bf'], ['#f7b0b9', '#d56f80'], ['#a9d48a', '#6a9d4b']],
+  faktor: .5, deckel: 120, SORTEN: [['#f7c670', '#c98434'], ['#f9d58b', '#d19a45'], ['#8a5a3a', '#5a2d17'], ['#f7c670', '#c98434'], ['#b9a4ea', '#7d62bf'], ['#f7b0b9', '#d56f80'], ['#a9d48a', '#6a9d4b']],
   HOEHEN: [[10, 'Höher als der Kühlschrank'], [20, 'Über den Dächern'], [30, 'Höher als der Berg'], [45, 'In den Wolken'], [60, 'Im Weltall'], [80, 'Am Mond vorbei'], [100, 'Fritz ist sprachlos']],
   init(g) { g.hh = 27; g.b0 = Math.min(210, g.w * .54); g.l = [{ x: g.w / 2, b: g.b0, s: 0 }]; g.cam = 0; g.serie = 0; g.weg = []; g.kopf = Spiele.figur('tf', { nurKopf: 1, mimik: 'froh' }, 92); g.kopf2 = Spiele.figur('tf2', { nurKopf: 1, mimik: 'staunen' }, 92); g.kopf3 = Spiele.figur('tf3', { nurKopf: 1, mimik: 'beleidigt' }, 92); this.neuer(g); },
-  tempo: g => lerp(185, 560, Math.min(1, (g.l.length - 1) / 55)),
+  tempo: g => lerp(170, 540, Math.min(1.15, .16 * g.k + (g.l.length - 1) / lerp(72, 50, g.k))),
+  weiter(g) { const o = g.l[g.l.length - 1]; o.b = Math.min(g.b0, Math.max(o.b, 90)); this.neuer(g); },
   neuer(g) { const o = g.l[g.l.length - 1], r = g.l.length % 2 ? 1 : -1; g.m = { x: r > 0 ? -20 : g.w + 20, b: o.b, r, s: g.l.length % 10 === 0 ? 2 : Math.floor(g.l.length / 10) % 2 ? [4, 5, 0][g.l.length % 3] : [0, 1, 3][g.l.length % 3] }; },
   y: (g, i) => g.h - 150 - i * g.hh + g.cam,
   runter(g) {
     const m = g.m, o = g.l[g.l.length - 1]; if (!m || g.ruhe > 0) return; const d = m.x - o.x, i = g.l.length, y = this.y(g, i); g.ruhe = .1;
     if (Math.abs(d) >= o.b - 5) { g.serie = 0; g.weg.push({ x: m.x, y, b: m.b, s: m.s, vx: m.r * 60, vy: 0, w: 0 }); g.staun = -1; Spiele.text('Daneben', m.x, y - 24); Spiele.aua(g, klemm(m.x, 40, g.w - 40), y); if (!Spiele.vorbei) { o.b = Math.min(g.b0, o.b + 14); this.neuer(g); } return; }
-    if (Math.abs(d) <= 6) { g.serie++; const b = g.serie >= 3 ? Math.min(g.b0, o.b + 9) : o.b; g.l.push({ x: o.x, b, s: m.s }); g.glanz = 1; Ton.klavier([60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84][Math.min(10, g.serie - 1)], .8, .3); Spiele.text(g.serie > 1 ? `Perfekt x${g.serie}` : 'Perfekt', o.x, y - 26, '#ffd25e'); Spiele.knall(o.x - b / 2, y, ['#ffd25e', '#fff'], 5, 120); Spiele.knall(o.x + b / 2, y, ['#ffd25e', '#fff'], 5, 120); if (g.serie % 5 === 0) { g.geld += 3; g.staun = 1.2; Ton.sag('froh'); } }
+    if (Math.abs(d) <= lerp(8, 6.5, g.k)) { g.serie++; Spiele.best('perfekt', g.serie); const b = m.s === 2 ? Math.min(g.b0, o.b + 26) : g.serie >= 3 ? Math.min(g.b0, o.b + 10) : o.b; if (m.s === 2) Spiele.text('Schoko macht breit!', g.w / 2, y - 60, '#fff'); g.l.push({ x: o.x, b, s: m.s }); g.glanz = 1; Ton.klavier([60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84][Math.min(10, g.serie - 1)], .8, .3); Spiele.text(g.serie > 1 ? `Perfekt x${g.serie}` : 'Perfekt', o.x, y - 26, '#ffd25e'); Spiele.knall(o.x - b / 2, y, ['#ffd25e', '#fff'], 5, 120); Spiele.knall(o.x + b / 2, y, ['#ffd25e', '#fff'], 5, 120); if (g.serie % 5 === 0) { g.geld += 2; g.staun = 1.2; Ton.sag('froh'); } }
     else { g.serie = 0; const b = o.b - Math.abs(d), x = o.x + d / 2; g.l.push({ x, b, s: m.s }); const s = Math.sign(d); g.weg.push({ x: x + s * (b + Math.abs(d)) / 2, y, b: Math.abs(d), s: m.s, vx: s * 70, vy: -40, w: 0 }); Ton.fx.plopp(); }
-    g.punkte = g.l.length - 1; g.wupp = 1; const h = this.HOEHEN.find(h => h[0] === g.punkte); if (h) { g.banner = [h[1], 2.2]; g.geld += 4; Ton.fx.gut(); } this.neuer(g);
+    g.punkte = g.l.length - 1; g.wupp = 1; const h = this.HOEHEN.find(h => h[0] === g.punkte); if (h) { g.banner = [h[1], 2.2]; g.geld += 2; Ton.fx.gut(); } this.neuer(g);
   },
   neu(g, dt) {
     g.ruhe = Math.max(0, (g.ruhe || 0) - dt); g.wupp = Math.max(0, (g.wupp || 0) - dt * 6); g.glanz = Math.max(0, (g.glanz || 0) - dt * 2.5); g.schutz = 0; if (g.staun) g.staun = g.staun > 0 ? Math.max(0, g.staun - dt) : Math.min(0, g.staun + dt); if (g.banner && (g.banner[1] -= dt) < 0) g.banner = null;
@@ -91,6 +118,7 @@ SPIEL.turm = {
     if (s > .6) { c.globalAlpha = (s - .6) * 2.5; for (let j = 0; j < 46; j++) kreis(c, (j * 97) % g.w, (j * 71 + g.cam * .1) % (g.h + 20), 1 + j % 3 * .7, '#fff'); kreis(c, g.w * .8, g.h * .2 + (1 - s) * 200, 34, '#fff3c8'); c.globalAlpha = 1; } c.globalAlpha = klemm(s * 6, 0, .75) * (1 - klemm((s - .75) * 4, 0, 1)); for (let j = 0; j < 5; j++) wolkeC(c, (j * 131 + 20) % g.w, ((j * 230 + g.cam * .45) % (g.h + 200)) - 80, .9 + j % 2 * .5); c.globalAlpha = 1;
     const ty = g.h - 150 + g.cam; if (ty < g.h + 60) { c.fillStyle = '#b06f35'; c.fillRect(-9, ty + 14, g.w + 18, g.h); c.fillStyle = '#c98a4b'; c.fillRect(-9, ty + 14, g.w + 18, 14); c.fillStyle = '#c9d6ec'; c.beginPath(); c.ellipse(g.w / 2, ty + 7, g.b0 * .68, 15, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(g.w / 2, ty + 2, g.b0 * .68, 14, 0, 0, 7); c.fill(); }
     const n = g.l.length; g.l.forEach((p, j) => { const y = this.y(g, j); if (y > -40 && y < g.h + 40) this.pfann(c, p.x, y + (j === n - 1 ? g.wupp * 5 : 0), p.b, p.s, j === n - 1 ? g.glanz : 0); }); for (const p of g.weg) { c.save(); c.translate(p.x, p.y); c.rotate(p.w); this.pfann(c, 0, 12, p.b, p.s); c.restore(); }
+    for (const [z, t, f] of Spiele.marken(g)) { const y = this.y(g, z) - 1; if (y > 60 && y < g.h - 150) Spiele.linie(g, c, y, t, f); }
     if (g.m) this.pfann(c, g.m.x, this.y(g, n), g.m.b, g.m.s); const k2 = g.staun > 0 ? g.kopf2 : g.staun < 0 ? g.kopf3 : g.kopf; male(c, k2, 10, g.h - 116 + Math.sin(g.t * 3) * 3, 92, 98);
     if (g.banner) { const [t, z] = g.banner; c.globalAlpha = Math.min(1, z * 2); Spiele.schrift(c, t, g.w / 2, g.h * .24, Math.min(27, g.w / t.length * 1.7), '#ffd25e'); c.globalAlpha = 1; } c.restore();
   },
@@ -102,14 +130,14 @@ SPIEL.haufen = {
   ARTEN: [['apfel', '#ff8078'], ['banane', '#fff0a8'], ['eis', '#ffbcd9'], ['wrap', '#8fc0f7'], ['lyoner', '#a5dc8f'], ['suppe', '#ffc06a'], ['klopse', '#c9b3f5'], ['pasta', '#ff9d85'], ['schmarrn', '#83dbd2'], ['pfannkuchen', '#6f9bf0'], ['fritz', '#ffd25e']],
   RADIUS: [.052, .07, .09, .108, .13, .155, .18, .21, .24, .275, .315],
   init(g) {
-    const B = Math.min(g.w - 24, 430), H = Math.min(g.h - g.so - 262, B * 1.26); g.k = { l: (g.w - B) / 2, r: (g.w + B) / 2, u: g.h - 34, o: g.h - 34 - H, b: B }; g.kopf = Spiele.figur('ha', { nurKopf: 1, mimik: 'froh' }, 104); g.kopf2 = Spiele.figur('ha2', { nurKopf: 1, mimik: 'gluecklich', offen: .8 }, 104); g.kopf3 = Spiele.figur('ha3', { nurKopf: 1, mimik: 'krank' }, 104); g.gross = Spiele.figur('hag', { nurKopf: 1, mimik: 'gluecklich' }, 150); this.ARTEN.forEach(a => a[0] !== 'fritz' && dingBild(a[0], 96));
+    const B = Math.min(g.w - 24, 430), H = Math.min(g.h - g.so - 262, B * 1.26); g.k = { l: (g.w - B) / 2, r: (g.w + B) / 2, u: g.h - 40, o: g.h - 40 - H, b: B }; g.kopf = Spiele.figur('ha', { nurKopf: 1, mimik: 'froh' }, 104); g.kopf2 = Spiele.figur('ha2', { nurKopf: 1, mimik: 'gluecklich', offen: .8 }, 104); g.kopf3 = Spiele.figur('ha3', { nurKopf: 1, mimik: 'krank' }, 104); g.gross = Spiele.figur('hag', { nurKopf: 1, mimik: 'gluecklich' }, 150); this.ARTEN.forEach(a => a[0] !== 'fritz' && dingBild(a[0], 96));
     const a = Z.haufen; g.b = a && a.b.length ? a.b.map(([x, y, s]) => this.kugel(g, g.k.l + x * B, g.k.u - y * B, s)) : []; g.punkte = a ? a.p : 0; g.nies = a ? a.n : 2; g.hand = a ? a.h : 0; g.next = a ? a.x : this.zieh(); g.fx = g.w / 2; g.x = g.w / 2; g.zu = .3; g.kette = 0; g.voll = 0;
     const kn = el(`<button class="knopf klein hell" id="nies" style="box-shadow:none;margin-left:auto">Niesen <b>${g.nies}</b></button>`); $('#shud').append(kn); kn.onclick = () => { if (Spiele.an) this.niesen(g, kn); }; kn.disabled = !g.nies;
   },
   zieh: () => wahl([0, 0, 0, 1, 1, 1, 2, 2, 3, 4]),
   kugel(g, x, y, s) { const R = this.RADIUS[s] * g.k.b; return { x, y, vx: 0, vy: 0, w: 0, a: 0, s, R, r: R, m: R * R, alt: 0, ruhe: 0 }; },
   merken(g) { const k = g.k; Z.haufen = Spiele.vorbei ? null : { b: g.b.map(b => [+((b.x - k.l) / k.b).toFixed(4), +((k.u - b.y) / k.b).toFixed(4), b.s]), p: Math.floor(g.punkte), n: g.nies, h: g.hand, x: g.next }; },
-  niesen(g, kn) { if (!g.nies || !g.b.length) return; g.nies--; kn.querySelector('b').textContent = g.nies; kn.disabled = !g.nies; Ton.sag('niesen', { vorrang: true }); g.wackel = 1.6; g.miene = [g.kopf3, 1]; for (const b of g.b) { b.vx += zufall(-420, 420); b.vy -= zufall(220, 620); } Spiele.text('Hatschi!', g.w / 2, g.k.o - 20, '#ffd25e'); },
+  niesen(g, kn) { if (!g.nies || !g.b.length) return; g.nies--; g.laut = 1; kn.querySelector('b').textContent = g.nies; kn.disabled = !g.nies; Ton.sag('niesen', { vorrang: true }); g.wackel = 1.6; g.miene = [g.kopf3, 1]; for (const b of g.b) { b.vx += zufall(-420, 420); b.vy -= zufall(220, 620); } Spiele.text('Hatschi!', g.w / 2, g.k.o - 20, '#ffd25e'); },
   hoch(g) { if (g.zu > 0) return; const R = this.RADIUS[g.hand] * g.k.b, b = this.kugel(g, klemm(g.x, g.k.l + R + 1, g.k.r - R - 1), g.k.o - R - 12, g.hand); b.vy = 160; g.b.push(b); g.hand = g.next; g.next = this.zieh(); g.zu = .48; Ton.fx.plopp(); },
   neu(g, dt) {
     const k = g.k, n = 6, h = dt / n, G = 5.4 * k.b; g.zu -= dt; g.fx = lerp(g.fx, klemm(g.x, k.l + 20, k.r - 20), 1 - Math.pow(.000001, dt)); if (g.miene && (g.miene[1] -= dt) < 0) g.miene = null; if ((g.ket -= dt) < 0) g.kette = 0;
@@ -127,8 +155,8 @@ SPIEL.haufen = {
     if ((g.sp = (g.sp || 0) - dt) < 0) { g.sp = 1; this.merken(g); }
   },
   eins(g, a, b) {
-    const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, s = a.s + 1; g.kette++; g.ket = 1.1; const A = this.ARTEN[Math.min(s, 10)]; Spiele.knall(x, y, [A[1], '#fff'], 8 + s, 120 + s * 16); Ton.klavier([60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84][Math.min(10, a.s + Math.min(3, g.kette - 1))], .5 + s * .05, .26); if (s > 4) g.miene = [g.kopf2, .7];
-    if (s > 10) { g.punkte += 150; g.geld += 30; g.wackel = 1; Ton.sag('froh', { vorrang: true }); Spiele.text('Doppelfritz! +150', g.w / 2, y - 40, '#ffd25e'); return null; } const p = s * (s + 1) / 2 + (g.kette > 2 ? g.kette : 0); g.punkte += p; if (g.kette > 2) { Spiele.text(`Kette x${g.kette}`, g.w / 2, g.k.o + 40, '#ffd25e'); if (g.kette === 5) Ton.sag('essen'); }
+    const x = (a.x + b.x) / 2, y = (a.y + b.y) / 2, s = a.s + 1; g.kette++; Spiele.best('kette', g.kette); Spiele.best('groesse', s); g.ket = 1.1; const A = this.ARTEN[Math.min(s, 10)]; Spiele.knall(x, y, [A[1], '#fff'], 8 + s, 120 + s * 16); Ton.klavier([60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84][Math.min(10, a.s + Math.min(3, g.kette - 1))], .5 + s * .05, .26); if (s > 4) g.miene = [g.kopf2, .7];
+    if (s > 10) { g.punkte += 150; g.geld += 30; g.wackel = 1; Ton.sag('froh', { vorrang: true }); Spiele.text('Doppelfritz! +150', g.w / 2, y - 40, '#ffd25e'); return null; } const p = s * (s + 1) / 2 + (g.kette > 2 ? g.kette : 0); g.punkte += p; if (!g.laut) g.st.leise = Math.floor(g.punkte); if (Math.floor(g.punkte / 750) > Math.floor((g.punkte - p) / 750) && g.nies < 3) { g.nies++; const kn = $('#nies'); if (kn) { kn.querySelector('b').textContent = g.nies; kn.disabled = false; } Spiele.text('Ein Nieser extra', g.w / 2, g.k.o + 80, '#8fe3f5'); } if (g.kette > 2) { Spiele.text(`Kette x${g.kette}`, g.w / 2, g.k.o + 40, '#ffd25e'); if (g.kette === 5) Ton.sag('essen'); }
     if (s >= 8) { g.wackel = .5; Ton.fx.gut(); } if (s === 10) { ereignis('haufenfritz'); Ton.fx.selten(); Ton.sag('gewonnen', { vorrang: true }); Spiele.text('Ein Fritz!', g.w / 2, g.h * .4, '#ffd25e'); g.geld += 20; }
     const n = this.kugel(g, x, y, s); n.r = a.r * 1.05; n.ruhe = .09; n.alt = .5; n.vy = -60; return n;
   },
@@ -146,6 +174,6 @@ SPIEL.haufen = {
     if (g.nahe) { c.globalAlpha = .55 + Math.sin(g.t * 9) * .35; c.strokeStyle = '#e24a4e'; c.lineWidth = 4; c.setLineDash([10, 9]); c.beginPath(); c.moveTo(k.l + 4, k.o); c.lineTo(k.r - 4, k.o); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
     const R = this.RADIUS[g.hand] * k.b, hx = klemm(g.fx, k.l + R + 1, k.r - R - 1); if (g.zu <= 0) { c.globalAlpha = .28; c.strokeStyle = '#1b2350'; c.lineWidth = 3; c.setLineDash([4, 10]); c.beginPath(); c.moveTo(hx, k.o); c.lineTo(hx, k.u - 6); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
     for (const b of g.b) this.einzeln(g, c, b.s, b.x, b.y, b.r, b.a); const kp = g.voll > .3 ? g.kopf3 : g.miene ? g.miene[0] : g.kopf; male(c, kp, klemm(hx, 56, g.w - 56) - 52, k.o - R * 2 - 122 + Math.sin(g.t * 3) * 2, 104, 110); if (g.zu <= .16) this.einzeln(g, c, g.hand, hx, k.o - R - 12, R * klemm(1 - g.zu * 5, .2, 1));
-    const nr = 17, ny = g.so + 92; c.globalAlpha = .9; kasten(c, g.w - 64, ny - 34, 52, 70, 16, '#fff'); c.globalAlpha = 1; Spiele.schrift(c, 'Dann', g.w - 38, ny - 14, 14, '#1b2350', null); this.einzeln(g, c, g.next, g.w - 38, ny + 13, nr); c.restore();
+    const nr = 17, ny = g.so + 92; c.globalAlpha = .9; kasten(c, g.w - 64, ny - 34, 52, 70, 16, '#fff'); c.globalAlpha = 1; Spiele.schrift(c, 'Dann', g.w - 38, ny - 14, 14, '#1b2350', null); this.einzeln(g, c, g.next, g.w - 38, ny + 13, nr); const eb = Math.min(33, (g.w - 16) / 11), ex = g.w / 2 - eb * 5; for (let i = 0; i < 11; i++) this.einzeln(g, c, i, ex + i * eb, g.h - 14, 11); c.restore(); // unten: was aus was wird
   },
 };

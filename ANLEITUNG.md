@@ -10,6 +10,8 @@ Alles Persönliche steht in **`inhalte.js`**: Texte, Kosenamen, Nachrichten, Ess
 - **Trinken und Werte:** Getränke stehen bei `trinken`. Bei `werte` stellst du ein, wie schnell Hunger, Durst und Co. sinken und wie lange Fritz schläft.
 - **Geld:** Bei `geld` in `inhalte.js` stellst du ein, wie knapp die Münzen sind.
 - **Medaillen:** Die Ziele je Spiel stehen in `js/spiele2.js` bei `MEDAILLEN`.
+- **Kunststücke:** Die kleinen Ziele je Spiel stehen in `js/spiele2.js` bei `KUNST`.
+- **Schwierigkeit:** Die Spiele lernen mit. `SOLL` in `js/spiele.js` sagt, wie viele Sekunden eine Runde ungefähr dauern soll. Dauert sie bei ihr länger, wird es schwerer, sonst leichter.
 - **Aufnahmen:** Datei in `audio/` mit gleichem Namen ersetzen (MP3). `geheim.mp3` spielt beim Brief am Ende der Geschichte. Fehlt eine Datei, läuft das Spiel trotzdem.
 - **Nach jeder Änderung:** in `sw.js` die Zahl bei `VERSION` um 1 erhöhen, sonst zeigt das Handy die alte Version.
 - **Spielstand:** liegt nur auf dem Handy. Unter „Mehr“ lässt er sich als Code kopieren und wiederherstellen.

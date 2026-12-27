@@ -210,3 +210,9 @@ textarea,input[type=text]{width:100%;font:600 16px/1.3 Grandstander,sans-serif;b
 .schritte{list-style:none;counter-reset:s;margin:0 0 12px;padding:0;text-align:left;display:grid;gap:12px}
 .schritte li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;column-gap:12px;align-items:start}
 .schritte li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:#2b5fd9;color:#fff;font-weight:800;display:grid;place-items:center;grid-row:1/9}
+
+#kunst{position:absolute;left:50%;top:calc(var(--so) + 80px);transform:translate(-50%,-14px);opacity:0;transition:.3s;background:rgba(27,35,80,.88);color:#fff;border-radius:99px;padding:8px 16px 5px;font-size:15px;font-weight:700;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:2}
+#kunst b{color:#ffd25e}#kunst.da{opacity:1;transform:translate(-50%,0)}#kunst.gut{background:#2f7d4c}
+.sruf{position:absolute;left:50%;top:calc(var(--so) + 74px);transform:translateX(-50%);z-index:5;background:#fff;color:#1b2350;border-radius:18px;padding:9px 18px 6px;font-weight:800;font-size:18px;white-space:nowrap;pointer-events:none;animation:auf .3s cubic-bezier(.3,1.5,.6,1)}
+.kzeile{font-size:15px}.kzeile.gut{color:#2f7d4c;font-weight:800}
+#kunst[data-s=traktor]{top:calc(var(--so) + 104px)}#kunst[data-s=haufen]{top:calc(var(--so) + 138px)}

@@ -30,7 +30,7 @@ function neuerStand() {
     outfit: { ...INHALT.startOutfit },
     tapete: {}, album: {}, zaehler: {}, rekord: {}, sterne: {},
     tag: null, besuche: 0, nachricht: 0, kapitel: 0, kapitelBasis: {}, briefGelesen: false,
-    zielDa: null, schlafZeit: 0, schlaeft: false, krank: false, beleidigt: 0, socken: 0, hund: null, funde: {}, belohnt: {}, feste: {}, haufen: null,
+    zielDa: null, schlafZeit: 0, schlaeft: false, krank: false, beleidigt: 0, socken: 0, hund: null, funde: {}, belohnt: {}, koennen: {}, form: {}, kunst: {}, bestzug: {}, feste: {}, haufen: null,
     opt: { stimme: true, ton: true, musik: true, stumm: false },
   };
 }
@@ -135,9 +135,9 @@ const SPIELEN = [
   ['spiel', [4, 6, 8, 9, 10], 'Spiel {n} Minispiele'], ['verschieden', [3, 4, 5, 6, 7], 'Spiel {n} verschiedene Minispiele'], ['spielgeld', [40, 70, 100, 130, 160], 'Verdien {n} Münzen in Minispielen'],
   ['ballen', [3, 5, 8, 11, 14], 'Press {n} Baumwollballen'], ['memory', [1, 2, 2, 3, 3], 'Gewinn {n}x Memory'], ['lied', [1, 1, 2, 2, 3], 'Spiel {n}x ein Lied mit mindestens 2 Sternen', 4], ['duell', [1, 1, 1, 1, 1], 'Gewinn das Duell gegen Fritz'],
 ];
-function koennen(id) { // Ziel richtet sich nach ihrem Rekord, damit es immer knapp machbar ist
-  const z = MEDAILLEN.ziele[id], r = Z.rekord[id] || 0, schritt = { haufen: 50, traktor: 10, springen: 5, rad: 10, gym: 5 }[id] || 1;
-  let n = Math.max(z[0] * (STUFE() > 1 ? 1 : .7), Math.min(r * zufall(.7, .92), z[3])); if (id === 'klavier') n = Math.min(n, 95);
+function koennen(id) { // Ziel richtet sich nach ihren letzten Runden, damit es immer knapp machbar ist
+  const z = MEDAILLEN.ziele[id], r = Z.form[id] || Math.min(Z.rekord[id] || 0, z[1]), schritt = { haufen: 50, traktor: 50, springen: 10, rad: 25, gym: 5, fangen: 5 }[id] || 1;
+  let n = Math.max(z[0] * (STUFE() > 1 ? 1 : .7), Math.min(r * zufall(.9, 1.15), z[3])); if (id === 'klavier') n = Math.min(n, 95);
   n = Math.max(schritt, Math.round(n / schritt) * schritt); return { e: 'p:' + id, n, text: `${INHALT.spiele[id].name}: ${n}${MEDAILLEN.einheit(id)} in einer Runde`, lohn: INHALT.geld.koennen };
 }
 function neuerTag() {

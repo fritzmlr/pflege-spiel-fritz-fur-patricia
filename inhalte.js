@@ -126,7 +126,7 @@ const INHALT = {
   /* ---- GELD: Hier stellst du ein, wie knapp die Münzen sind ----
      spiel: Anteil der Punkte, der ausgezahlt wird (größer = mehr Geld)
      vollRunden: so oft am Tag zahlt ein Spiel voll, danach gibt es nur noch die Hälfte */
-  geld: { spiel: .45, vollRunden: 3, pflege: 15, spielen: 25, koennen: 35, alleAufgaben: 40, duell: 40, kapitelziel: 15, geschenk: 15, medaillen: [30, 60, 120, 250] },
+  geld: { spiel: .45, vollRunden: 3, pflege: 15, spielen: 25, koennen: 35, alleAufgaben: 40, kunststueck: 12, zweiteChance: 15, duell: 40, kapitelziel: 15, geschenk: 15, medaillen: [30, 60, 120, 250] },
 
   /* ---- ESSEN: satt = wie viel Hunger es stillt ---- */
   essen: [
@@ -252,7 +252,7 @@ const INHALT = {
      ab: ab welchem Level · ziele: was Patricia vorher machen soll */
   geschichte: [
     { id: 'see', titel: 'Der See', ort: 'See in Erbach', szene: 'see', ab: 2, tag: 2,
-      ziele: [['fuettern', 5, 'Fritz {n}x füttern'], ['kraulen', 10, 'Fritz {n}x kraulen'], ['waschen', 1, 'Fritz blitzsauber waschen'], ['spiel', 8, '{n} Minispiele spielen'], ['rekord:fangen', 20, '{n} Punkte in „Essen fangen“ holen']],
+      ziele: [['fuettern', 5, 'Fritz {n}x füttern'], ['kraulen', 10, 'Fritz {n}x kraulen'], ['waschen', 1, 'Fritz blitzsauber waschen'], ['spiel', 8, '{n} Minispiele spielen'], ['rekord:fangen', 80, '{n} Punkte in „Essen fangen“ holen']],
       zeilen: [
         'Erbach. Der See. Ein ganz normaler Tag, dachte ich.',
         'Jannis hatte noch jemanden eingeladen, dazuzustoßen.',
@@ -328,19 +328,19 @@ const INHALT = {
 
   /* ---- MINISPIELE: Name, Erklärung, ab Level ---- */
   spiele: {
-    fangen: { name: 'Essen fangen', ab: 1, hilfe: 'Zieh Fritz mit dem Finger hin und her. Fang das Essen, aber geh den Kochtöpfen aus dem Weg. Er hasst Kochen.' },
-    springen: { name: 'Höher springen', ab: 1, hilfe: 'Fritz springt von selbst und folgt deinem Finger. Triff die Wolken, die gelben Federn schleudern ihn hoch.' },
-    traktor: { name: 'Baumwollfeld', ab: 1, hilfe: 'Lenk den Traktor mit dem Finger über die Baumwolle. Pass auf Steine und Kängurus auf.' },
+    fangen: { name: 'Essen fangen', ab: 1, hilfe: 'Zieh Fritz mit dem Finger hin und her. Fang das Essen, aber geh den Kochtöpfen aus dem Weg. Viele am Stück zählen mehr.' },
+    springen: { name: 'Höher springen', ab: 1, hilfe: 'Fritz springt von selbst und folgt deinem Finger. Triff die Wolken, die gelben Federn schleudern ihn hoch. Auf Enten darfst du draufspringen, aber nicht dagegen.' },
+    traktor: { name: 'Baumwollfeld', ab: 1, hilfe: 'Lenk den Traktor mit dem Finger über die Baumwolle. Pass auf Steine und Kängurus auf und folg der goldenen Spur.' },
     memory: { name: 'Memory', ab: 1, hilfe: 'Finde alle Paare mit möglichst wenigen Zügen.' },
     turm: { name: 'Pfannkuchenturm', ab: 2, hilfe: 'Tipp, wenn der Pfannkuchen genau über dem Turm ist. Perfekte Treffer machen ihn wieder breiter.' },
     haufen: { name: 'Naschhaufen', ab: 3, hilfe: 'Zieh und lass los, dann fällt das Essen. Zwei gleiche werden zu etwas Größerem. Ganz am Ende wartet ein Fritz.' },
     klavier: { name: 'Klavier', ab: 4, hilfe: 'Tipp die Taste, wenn die Note die Linie erreicht. Fritz singt nicht mit. Zum Glück.' },
-    elfmeter: { name: 'Elfmeter', ab: 6, hilfe: 'Wisch den Ball aufs Tor. Fritz steht drin und ist ein schlechter Verlierer.' },
-    rad: { name: 'Radtour', ab: 9, hilfe: 'Tippen zum Springen, in der Luft noch mal tippen für einen zweiten Sprung.' },
-    gym: { name: 'Gym', ab: 12, hilfe: 'Tipp, wenn der Zeiger im grünen Bereich ist. Je mehr Gewicht, desto kleiner der Bereich.' },
+    elfmeter: { name: 'Elfmeter', ab: 6, hilfe: 'Wisch den Ball aufs Tor. Schau, wo Fritz gerade steht, und schieß fest in die andere Ecke.' },
+    rad: { name: 'Radtour', ab: 9, hilfe: 'Tippen zum Springen, in der Luft noch mal tippen für einen Salto.' },
+    gym: { name: 'Gym', ab: 12, hilfe: 'Tipp, wenn der Zeiger im grünen Bereich ist. Beim Endspurt so schnell tippen, wie du kannst.' },
   },
   // Ortsschilder in der Radtour: [Kilometer, Name]
-  radOrte: [[0, 'Erbach'], [100, 'Donauwörth'], [250, 'Regensburg'], [400, 'Passau'], [600, 'Linz'], [800, 'Wien'], [900, 'Bratislava'], [1100, 'Budapest']],
+  radOrte: [[0, 'Erbach'], [100, 'Donauwörth'], [250, 'Regensburg'], [400, 'Passau'], [600, 'Linz'], [800, 'Wien'], [900, 'Bratislava'], [1100, 'Budapest', 'ziel'], [1600, 'Belgrad'], [2300, 'Eisernes Tor'], [3200, 'Schwarzes Meer']],
 
   /* ---- DUELL DES TAGES: {x} = sein Ergebnis, {spiel} = Name des Spiels ---- */
   duell: [
