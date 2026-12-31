@@ -35,9 +35,15 @@ const Start = {
   async begruessen() {
     this.drin = true; for (const n of ['hallo', 'vermisst', 'guten-morgen']) Ton.laden(n);
     if (!Z.intro) return this.intro();
-    const f = INHALT.tage[tagMonat()], fk = heute(); if (Z.schlaeft) { Blase.sag(Z.w.energie >= 99 ? 'Er ist ausgeschlafen. Mach das Licht an.' : `Psst. Er schläft noch. Energie ${Math.round(Z.w.energie)} von 100.`, 3600); }
+    if (Z.schlaeft) { Blase.sag(Z.w.energie >= 99 ? 'Er ist ausgeschlafen. Mach das Licht an.' : `Psst. Er schläft noch. Energie ${Math.round(Z.w.energie)} von 100.`, 3600); }
     else { const h = new Date().getHours(); this.weg > 172800 ? sprich('vermisst', { vorrang: true }) : h >= 5 && h < 11 && this.weg > 14400 ? sprich('guten-morgen', { vorrang: true }) : sprich('hallo', { vorrang: true }); Fritz.jubel(900); FX.herzen(4); }
-    await warte(2300); if (f && !Z.feste[fk]) await this.fest(f, fk); else await Unterwegs.pruef(this.weg); levelFeiern();
+    await warte(2300); if (!await this.festPruef()) await Unterwegs.pruef(this.weg); await this.ruhe(); levelFeiern();
+  },
+  // Karten an besonderen Tagen warten, bis kein Spiel, keine Szene und kein Fenster offen ist
+  async ruhe() { while (!$('#spiel').hidden || !$('#szene').hidden || Meldung.offen || Blatt.offen() || document.hidden) await warte(600); },
+  async festPruef() {
+    if (!this.drin || !Z.intro || this.festW || !INHALT.tage[tagMonat()] || Z.feste[heute()]) return false; this.festW = true; await this.ruhe();
+    const f = INHALT.tage[tagMonat()], fk = heute(); this.festW = false; if (!f || Z.feste[fk]) return false; await this.fest(f, fk); return true;
   },
   async fest(f, fk) { Z.feste[fk] = 1; let ess = ''; if (f.essen) { Z.vorrat[f.essen] = (Z.vorrat[f.essen] || 0) + 1; ess = ` und ${essenVon(f.essen).name}`; } muenzen(f.muenzen); Speicher.sichern(); Ton.fx.level(); FX.konfetti(70); Raum.schale(); await Meldung.zeig({ bild: ding(f.essen || 'geschenk', 100), titel: sicher(f.titel), text: `${sicher(f.text)}<br>Plus ${f.muenzen} Münzen${ess}.`, knoepfe: [['ok', 'Danke, Maus']] }); sprich('froh', { vorrang: true }); },
   async intro() {
@@ -45,10 +51,10 @@ const Start = {
     Leben.naechst = 90; Fritz.jubel(1400); sprich('hallo', { text: false, vorrang: true }); Blase.sag(sicher(INHALT.begruessung), 5200); FX.herzen(6); await warte(5200);
     await warteTipp('Tipp mich mal an.', 'wuff'); await warte(1300); await warteTipp('Und jetzt kraulen: Finger auf mir hin und her.', 'kraulen', 14000); await warte(1000);
     if (Raum.id !== 'kueche') Raum.geh('kueche'); await warteTipp('Ich hab Hunger. Zieh den Pfannkuchen in meinen Mund.', 'fuettern', 20000); await warte(1800);
-    Blase.sag('Unten wechselst du die Räume. Bei dem Zettel links wartet jeden Tag ein Geschenk.', 7000); Z.intro = true; muenzen(40); Speicher.sichern(); HUD.toast('40 Münzen zum Start', 'stern'); HUD.punkte(); await warte(4000); const f = INHALT.tage[tagMonat()]; if (f && !Z.feste[heute()]) { await warte(2500); await this.fest(f, heute()); }
+    Blase.sag('Unten wechselst du die Räume. Bei dem Zettel links wartet jeden Tag ein Geschenk.', 7000); Z.intro = true; muenzen(40); Speicher.sichern(); HUD.toast('40 Münzen zum Start', 'stern'); HUD.punkte(); await warte(6500); await this.festPruef();
   },
   zurueck() { // App war im Hintergrund
-    const s = (Date.now() - Z.zuletzt) / 1000; if (s > 5) zeitVergeht(s, true); const neu = neuerTag(); if (neu) { this.deko(); HUD.punkte(); } if (s > 3600 && this.drin && !Z.schlaeft && Leben.frei()) setTimeout(() => sprich(s > 172800 ? 'vermisst' : 'hallo'), 700); if (this.drin) setTimeout(() => Unterwegs.pruef(s), 2200); if (s > 1800 && RAUM[Raum.id] && $('#spiel').hidden) Raum.geh(Z.schlaeft ? 'schlaf' : Raum.id); HUD.neu(); Speicher.sichern();
+    const s = (Date.now() - Z.zuletzt) / 1000; if (s > 5) zeitVergeht(s, true); const neu = neuerTag(); if (neu) { this.deko(); HUD.punkte(); setTimeout(() => this.festPruef(), 2500); } if (s > 3600 && this.drin && !Z.schlaeft && Leben.frei()) setTimeout(() => sprich(s > 172800 ? 'vermisst' : 'hallo'), 700); if (this.drin) setTimeout(() => Unterwegs.pruef(s), 2200); if (s > 1800 && RAUM[Raum.id] && $('#spiel').hidden) Raum.geh(Z.schlaeft ? 'schlaf' : Raum.id); HUD.neu(); Speicher.sichern();
   },
   deko() {
     const f = INHALT.tage[tagMonat()], d = $('#deko'); d.innerHTML = ''; if (!f || !f.deko || RUHIG) return; const C = ['#2b5fd9', '#ffd25e', '#e24a6e', '#fff', '#3f9b5e'];
@@ -58,8 +64,8 @@ const Start = {
     let l = performance.now(), sek = 0, takt = 0; const b = n => {
       // Verdeckt ein Blatt den Raum oder schläft Fritz, reicht jedes zweite Bild. Das spart Akku.
       if ((Blatt.offen() || Z.schlaeft) && !Fritz.schnappt && ++takt % 2) return requestAnimationFrame(b);
-      const dt = Math.min(.05, (n - l) / 1000); l = n; if (this.drin && $('#spiel').hidden && $('#szene').hidden) { Fritz.bild(dt); Ball.bild(dt); Leben.takt(dt); } requestAnimationFrame(b); }; requestAnimationFrame(b);
-    let z = Date.now(); setInterval(() => { const t = Date.now(), d = (t - z) / 1000; z = t; if (document.hidden) return; if (d > 0 && d < 5) zeitVergeht(d, false); HUD.neu(); if (HUD.spaeter.length && $('#spiel').hidden && $('#szene').hidden) HUD.spaeter.splice(0).slice(-2).forEach(x => HUD.toast(...x)); if (++sek % 5 === 0) { HUD.punkte(); Speicher.sichern(); if (Z.tag.datum !== heute()) { neuerTag(); this.deko(); HUD.punkte(); } } }, 1000);
+      const dt = klemm((n - l) / 1000, .001, .05); l = n; if (this.drin && $('#spiel').hidden && $('#szene').hidden) { Fritz.bild(dt); Ball.bild(dt); Leben.takt(dt); } requestAnimationFrame(b); }; requestAnimationFrame(b);
+    let z = Date.now(); setInterval(() => { const t = Date.now(), d = (t - z) / 1000; z = t; if (document.hidden) return; if (d > 0 && d < 5) zeitVergeht(d, false); HUD.neu(); if (HUD.spaeter.length && $('#spiel').hidden && $('#szene').hidden) HUD.spaeter.splice(0).slice(-2).forEach(x => HUD.toast(...x)); if (++sek % 5 === 0) { HUD.punkte(); Speicher.sichern(); if (Z.tag.datum !== heute()) { neuerTag(); this.deko(); HUD.punkte(); this.festPruef(); } } }, 1000);
   },
 };
 Start.los();

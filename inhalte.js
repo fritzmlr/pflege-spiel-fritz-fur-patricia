@@ -393,6 +393,7 @@ const INHALT = {
     '28.05.': { titel: 'Unser Jahrestag', text: 'Wieder ein Jahr mit dir. Bestes Jahr. Ich liebe dich.', muenzen: 280, essen: 'pasta', deko: 'herzen' },
     '14.02.': { titel: 'Valentinstag', text: 'Ich hab keine Blumen, aber ich hab mich.', muenzen: 80, deko: 'herzen' },
     '24.12.': { titel: 'Frohe Weihnachten, Schatz', text: 'Das größte Geschenk bin natürlich ich.', muenzen: 100, deko: 'schnee' },
+    '01.01.': { titel: 'Frohes neues Jahr, Schatz', text: 'Mein Vorsatz: weiter recht haben.', muenzen: 80, deko: 'party' },
     '31.12.': { titel: 'Guten Rutsch, Pa', text: 'Nächstes Jahr ärgere ich dich weiter. Versprochen.', muenzen: 80, deko: 'party' },
   },
   unserLied: { titel: 'Sommerregen von JORIS', link: 'https://music.apple.com/de/search?term=JORIS%20Sommerregen' },
