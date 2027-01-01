@@ -30,7 +30,7 @@ function neuerStand() {
     outfit: { ...INHALT.startOutfit },
     tapete: {}, album: {}, zaehler: {}, rekord: {}, sterne: {},
     tag: null, besuche: 0, nachricht: 0, kapitel: 0, kapitelBasis: {}, briefGelesen: false,
-    zielDa: null, schlafZeit: 0, schlaeft: false, krank: false, beleidigt: 0, socken: 0, hund: null, funde: {}, belohnt: {}, koennen: {}, form: {}, kunst: {}, bestzug: {}, feste: {}, haufen: null,
+    zielDa: null, schlafZeit: 0, schlaeft: false, krank: false, beleidigt: 0, socken: 0, hund: null, funde: {}, belohnt: {}, koennen: {}, form: {}, kunst: {}, bestzug: {}, feste: {}, haufen: null, umbau: 1, altRekord: {}, altHinweis: false,
     opt: { stimme: true, ton: true, musik: true, stumm: false },
   };
 }
@@ -41,10 +41,16 @@ function mische(a, b) { // fehlende Felder aus neuen Versionen ergänzen
     else if (a[k] && typeof a[k] === 'object' && !Array.isArray(a[k]) && b[k] && typeof b[k] === 'object') mische(a[k], b[k]);
   return b;
 }
+/* „Höher springen“ ist seit Version 12 viel schwerer. Ein hoher Rekord von davor wird einmal umgerechnet, damit er wieder zu schlagen ist.
+   Der alte Wert bleibt in altRekord und wird weiter angezeigt. Medaillen bleiben sowieso. */
+function umbauen(r) {
+  if (r.umbau) return r; r.umbau = 1; const a = (r.rekord || {}).springen || 0, f = (r.form || {}).springen || 0;
+  if (a > 300 && f < a * .6) { r.altRekord = { ...r.altRekord, springen: a }; r.altHinweis = true; r.rekord.springen = Math.min(a, Math.max(Math.round(300 + (a - 300) * .2), Math.ceil(f))); } return r;
+}
 const Speicher = {
   laden() {
     for (const k of [SCHLUESSEL, SCHLUESSEL + '-b']) {
-      try { const r = JSON.parse(localStorage.getItem(k)); if (r && r.v === 1 && r.w) { Z = mische(neuerStand(), r); if (!Z.zaehler.umziehen && Z.outfit.oben === 'o-hoodie-blau') Z.outfit.oben = INHALT.startOutfit.oben; /* altes Startoutfit, nie umgezogen */ for (const k of INHALT.kleidung) if (!k.preis && !k.medaillen && !Z.besitz.includes(k.id)) Z.besitz.push(k.id); return true; } } catch (e) { speicherGeht = speicherGeht && e instanceof SyntaxError; }
+      try { const r = JSON.parse(localStorage.getItem(k)); if (r && r.v === 1 && r.w) { Z = mische(neuerStand(), umbauen(r)); if (!Z.zaehler.umziehen && Z.outfit.oben === 'o-hoodie-blau') Z.outfit.oben = INHALT.startOutfit.oben; /* altes Startoutfit, nie umgezogen */ for (const k of INHALT.kleidung) if (!k.preis && !k.medaillen && !Z.besitz.includes(k.id)) Z.besitz.push(k.id); return true; } } catch (e) { speicherGeht = speicherGeht && e instanceof SyntaxError; }
     }
     return false;
   },
@@ -55,7 +61,7 @@ const Speicher = {
   },
   bald() { clearTimeout(this.t); this.t = setTimeout(() => this.sichern(), 400); },
   code() { return btoa(unescape(encodeURIComponent(JSON.stringify(Z)))); },
-  ausCode(c) { const r = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if (r.v !== 1 || !r.w || typeof r.level !== 'number') throw 0; Z = mische(neuerStand(), r); this.sichern(); },
+  ausCode(c) { const r = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if (r.v !== 1 || !r.w || typeof r.level !== 'number') throw 0; Z = mische(neuerStand(), umbauen(r)); this.sichern(); },
 };
 
 /* ---------- Werte in Echtzeit ---------- */
